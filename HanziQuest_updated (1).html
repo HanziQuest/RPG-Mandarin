@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HanziQuest — RPG Belajar Mandarin</title>
+<style>
+:root{
+  --bg:#08111c;--surface:#0f1d2e;--surface2:#162940;--border:#213a57;
+  --text:#f1f5f9;--muted:#94a3b8;--cyan:#06b6d4;--cyan-hi:#22d3ee;
+  --em:#22c55e;--gold:#f59e0b;--rose:#f43f5e;--purple:#a855f7;--teal:#14b8a6;
+  --shadow:0 8px 28px rgba(0,0,0,.42);
+}
+html:not(.dark){
+  --bg:#f1f5f9;--surface:#ffffff;--surface2:#e6f2f8;--border:#cbd5e1;
+  --text:#0f172a;--muted:#475569;--cyan:#0891b2;--cyan-hi:#06b6d4;
+  --em:#16a34a;--gold:#d97706;--rose:#e11d48;--purple:#7e22ce;--teal:#0d9488;
+  --shadow:0 6px 20px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0;padding:0;min-height:100vh;min-height:100dvh;
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+button,input,textarea,select{font-family:inherit;color:inherit;}
+button{cursor:pointer;border:none;background:none;padding:0;}
+input,textarea,select{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-size:14px;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan);}
+.hidden{display:none!important;}
+.zh{font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;}
+.fw-7{font-weight:700;}.fw-8{font-weight:800;}.fw-9{font-weight:900;}
+.text-xs{font-size:12px;}.text-xxs{font-size:10.5px;}.text-sm{font-size:13.5px;}
+.text-muted{color:var(--muted);}.text-cyan{color:var(--cyan-hi);}.text-em{color:var(--em);}
+.text-gold{color:var(--gold);}.text-rose{color:var(--rose);}
+.row{display:flex;align-items:center;gap:8px;}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.wrap{flex-wrap:wrap;}
+.stack{display:flex;flex-direction:column;gap:12px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+
+/* Layout Shell: Mobile-first, Desktop Sidebar >= 960px */
+.app-layout{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+.sidebar{display:none;}
+.app-header{
+  position:sticky;top:0;z-index:40;height:56px;padding:0 10px;
+  background:rgba(15,29,46,.94);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+html:not(.dark) .app-header{background:rgba(255,255,255,.95);}
+.hdr-left,.hdr-right{display:flex;align-items:center;gap:6px;min-width:0;}
+.logo-btn{
+  width:34px;height:34px;min-width:34px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#06b6d4,#0284c7);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;box-shadow:0 0 14px rgba(6,182,212,.45);
+  transition:transform .12s ease;
+}
+.logo-btn:active{transform:scale(.9);}
+.logo-btn.pulse{transform:scale(1.12);}
+.brand{font-size:15px;font-weight:900;white-space:nowrap;letter-spacing:-.3px;}
+.brand span{color:var(--cyan-hi);}
+.gm-pill{
+  padding:3px 7px;border-radius:999px;font-size:10px;font-weight:900;
+  background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;
+  box-shadow:0 0 10px rgba(245,158,11,.4);white-space:nowrap;flex-shrink:0;
+}
+.coin-pill{
+  display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;
+  background:var(--surface2);border:1px solid var(--border);
+  font-size:12px;font-weight:800;white-space:nowrap;flex-shrink:0;
+}
+.coin-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;}
+.btn-icon{
+  width:34px;height:34px;min-width:34px;border-radius:10px;flex-shrink:0;
+  background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  display:flex;align-items:center;justify-content:center;
+}
+.btn-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+.app-main{width:100%;max-width:1400px;margin:0 auto;padding:12px 12px 98px 12px;flex:1;}
+
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;min-height:66px;height:auto;
+  background:rgba(15,29,46,.96);border-top:1px solid var(--border);
+  display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:5px 8px calc(5px + env(safe-area-inset-bottom,4px));
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;
+}
+.bottom-nav::-webkit-scrollbar{display:none;}
+.app-main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
+@media(min-width:960px){.app-main{padding-bottom:40px;}}
+html:not(.dark) .bottom-nav{background:rgba(255,255,255,.97);}
+.nav-btn{
+  display:flex;flex:0 0 76px;min-width:76px;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10.5px;font-weight:700;color:var(--muted);border-radius:12px;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav-btn.active{box-shadow:inset 0 0 0 1px rgba(6,182,212,.35);transform:translateY(-2px);}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-btn.active{color:var(--cyan-hi);background:rgba(6,182,212,.14);}
+
+/* Desktop PC Sidebar & Multi-Column Grid (>= 960px) */
+@media(min-width:960px){
+  .app-layout{flex-direction:row;}
+  .app-header{display:none;}
+  .bottom-nav{display:none;}
+  .sidebar{
+    display:flex;flex-direction:column;justify-content:space-between;
+    width:250px;min-width:250px;height:100vh;position:sticky;top:0;
+    background:var(--surface);border-right:1px solid var(--border);padding:18px 14px;
+    box-shadow:var(--shadow);z-index:30;
+  }
+  .sb-nav{display:flex;flex-direction:column;gap:6px;margin-top:20px;}
+  .sb-btn{
+    display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;
+    font-size:14px;font-weight:700;color:var(--muted);transition:background .15s,color .15s;
+    text-align:left;width:100%;
+  }
+  .sb-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+  .sb-btn:hover{background:var(--surface2);color:var(--text);}
+  .sb-btn.active{background:rgba(6,182,212,.16);color:var(--cyan-hi);border:1px solid rgba(6,182,212,.3);}
+  .app-main{padding:24px 28px 40px 28px;}
+  .desk-2{display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:start;}
+  .desk-study-grid{grid-template-columns:repeat(3,1fr)!important;}
+  .desk-market-grid{grid-template-columns:repeat(4,1fr)!important;}
+  .desk-stroke-split{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start;}
+  .desk-prof-split{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start;}
+  .desk-pvp-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+}
+
+/* Cards & Controls */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:15px;box-shadow:var(--shadow);
+}
+.sub{
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:10px 12px;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:800;
+  min-height:40px;transition:transform .1s ease,opacity .15s ease;
+}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.46;cursor:not-allowed;}
+.btn-sm{padding:6px 10px;font-size:12px;min-height:32px;border-radius:10px;}
+.btn-full{width:100%;}
+.btn-cyan{background:linear-gradient(135deg,#06b6d4,#0891b2);color:#fff;box-shadow:0 4px 14px rgba(6,182,212,.32);}
+.btn-emerald{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;}
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;}
+.btn-rose{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;}
+.btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text);}
+
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
+  font-size:10.5px;font-weight:800;background:rgba(6,182,212,.16);color:var(--cyan-hi);
+  border:1px solid rgba(6,182,212,.3);white-space:nowrap;
+}
+.badge-em{background:rgba(34,197,94,.16);color:#4ade80;border-color:rgba(34,197,94,.32);}
+.badge-gd{background:rgba(245,158,11,.16);color:#fbbf24;border-color:rgba(245,158,11,.32);}
+.badge-rs{background:rgba(244,63,94,.16);color:#fb7185;border-color:rgba(244,63,94,.32);}
+.badge-pr{background:rgba(168,85,247,.18);color:#d8b4fe;border-color:rgba(168,85,247,.34);}
+html:not(.dark) .badge-em{color:#15803d;}
+html:not(.dark) .badge-gd{color:#b45309;}
+html:not(.dark) .badge-rs{color:#be123c;}
+html:not(.dark) .badge-pr{color:#6b21a8;}
+
+/* Study Mode Pill Bar */
+.mode-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;
+  box-shadow:var(--shadow);transition:border-color .15s,transform .12s;
+}
+.mode-card:hover{border-color:var(--cyan);transform:translateY(-2px);}
+.mode-pill{
+  width:100%;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;
+  text-align:left;display:block;
+}
+.mp-em{background:rgba(34,197,94,.18);color:#4ade80;}
+.mp-cy{background:rgba(6,182,212,.18);color:#22d3ee;}
+.mp-gd{background:rgba(245,158,11,.18);color:#fbbf24;}
+.mp-tl{background:rgba(20,184,166,.18);color:#2dd4bf;}
+.mp-rs{background:rgba(244,63,94,.18);color:#fb7185;}
+html:not(.dark) .mp-em{color:#15803d;}
+html:not(.dark) .mp-cy{color:#0e7490;}
+html:not(.dark) .mp-gd{color:#b45309;}
+html:not(.dark) .mp-tl{color:#0f766e;}
+html:not(.dark) .mp-rs{color:#be123c;}
+
+.chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+.chip{
+  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--surface2);border:1px solid var(--border);color:var(--muted);
+  white-space:nowrap;flex-shrink:0;
+}
+.chip.active{background:rgba(6,182,212,.2);border-color:var(--cyan);color:var(--cyan-hi);}
+
+/* Dictionary layout: keep every vocabulary card inside the viewport */
+.dict-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px;width:100%;min-width:0;}
+.dict-word{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%;max-width:100%;overflow:hidden;}
+.dict-word-main{min-width:0;flex:1;overflow-wrap:anywhere;}
+.dict-word-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;}
+.dict-word-meaning{overflow-wrap:anywhere;line-height:1.4;}
+.dict-word-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
+.dict-pagination{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;width:100%;}
+.dict-pagination .btn{min-width:36px;padding:7px 9px;}
+.dict-pagination .btn[disabled]{opacity:.38;cursor:not-allowed;}
+@media(max-width:420px){.dict-word{align-items:flex-start;}.dict-word-actions .btn{padding:6px 8px;min-width:32px;}}
+
+.bar-bg{width:100%;height:9px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;}
+.bar-fill{height:100%;border-radius:999px;transition:width .3s ease;}
+.bar-cy{background:linear-gradient(90deg,#06b6d4,#22d3ee);}
+.bar-em{background:linear-gradient(90deg,#16a34a,#22c55e);}
+.bar-rs{background:linear-gradient(90deg,#f43f5e,#fb7185);}
+.bar-gd{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
+
+/* Login */
+.login-wrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;}
+.login-card{width:100%;max-width:410px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow);}
+.seg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);}
+.seg-tab{padding:8px;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted);}
+.seg-tab.active{background:linear-gradient(135deg,#06b6d4,#0891b2);color:#fff;}
+
+/* Modal & Toast */
+.modal-bg{
+  position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.68);
+  display:flex;align-items:center;justify-content:center;padding:14px;
+}
+.modal-box{
+  width:100%;max-width:480px;max-height:86vh;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.6);
+}
+#toast-box{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100;
+  display:flex;flex-direction:column;gap:6px;width:92%;max-width:360px;pointer-events:none;
+}
+.toast{
+  padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:800;text-align:center;
+  background:#0f172a;color:#f8fafc;border:1px solid #334155;box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.toast.ok{border-color:#22c55e;color:#86efac;}
+.toast.warn{border-color:#f59e0b;color:#fde68a;}
+.toast.err{border-color:#f43f5e;color:#fda4af;}
+
+/* Clean Light Mi Zi Ge Stroke Board */
+.mz-board{
+  background:#f8fafc;color:#0f172a;border-radius:20px;border:1px solid #cbd5e1;
+  padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+.mz-square{
+  width:260px;height:260px;margin:10px auto;background:#ffffff;
+  border:2px solid #cbd5e1;border-radius:16px;position:relative;overflow:hidden;
+  background-image:
+    linear-gradient(to right,transparent 49.5%,#cbd5e1 49.5%,#cbd5e1 50.5%,transparent 50.5%),
+    linear-gradient(to bottom,transparent 49.5%,#cbd5e1 49.5%,#cbd5e1 50.5%,transparent 50.5%),
+    linear-gradient(to top right,transparent 49.5%,#e2e8f0 49.5%,#e2e8f0 50.5%,transparent 50.5%),
+    linear-gradient(to bottom right,transparent 49.5%,#e2e8f0 49.5%,#e2e8f0 50.5%,transparent 50.5%);
+}
+.mz-square canvas{width:100%;height:100%;display:block;touch-action:none;}
+.mz-char-btn{
+  min-width:46px;height:46px;border-radius:12px;border:2px solid #cbd5e1;
+  background:#fff;color:#0f172a;font-size:24px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.mz-char-btn.active{border-color:#15803d;background:#ecfdf5;color:#14532d;}
+.mz-seg{
+  display:inline-flex;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:12px;padding:3px;gap:2px;
+}
+.mz-seg button{padding:6px 11px;border-radius:9px;font-size:12px;font-weight:700;color:#334155;}
+.mz-seg button.active{background:#ecfdf5;color:#15803d;border:1px solid #86efac;}
+
+/* Profile Namecards (13) & Avatar Frames (12) */
+.profile-hero{
+  border-radius:18px;padding:16px;border:1px solid rgba(255,255,255,.16);
+  position:relative;overflow:hidden;color:#f8fafc;box-shadow:var(--shadow);
+}
+.nc-obsidian{background:linear-gradient(135deg,#0f172a,#1e293b,#0e7490);}
+.nc-bamboo{background:linear-gradient(135deg,#064e3b,#065f46,#0f766e);}
+.nc-cyan-wave{background:linear-gradient(135deg,#083344,#0e7490,#06b6d4);}
+.nc-sakura{background:linear-gradient(135deg,#500724,#9d174d,#ec4899);}
+.nc-sunset{background:linear-gradient(135deg,#7c2d12,#c2410c,#f59e0b);}
+.nc-midnight{background:linear-gradient(135deg,#1e1b4b,#312e81,#0284c7);}
+.nc-crimson{background:linear-gradient(135deg,#450a0a,#991b1b,#dc2626);}
+.nc-jade-mist{background:linear-gradient(135deg,#042f2e,#115e59,#2dd4bf);}
+.nc-imperial{background:linear-gradient(135deg,#422006,#a16207,#eab308);}
+.nc-lotus{background:linear-gradient(135deg,#3b0764,#6b21a8,#ec4899);}
+.nc-thunder{background:linear-gradient(135deg,#0c4a6e,#1d4ed8,#06b6d4);}
+.nc-dragon{background:linear-gradient(135deg,#3b0764,#991b1b,#f59e0b);}
+.nc-celestial{background:linear-gradient(135deg,#020617,#0e7490,#a855f7,#f59e0b);}
+
+.av-frame{
+  width:72px;height:72px;min-width:72px;border-radius:16px;padding:3px;
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.av-inner{
+  width:100%;height:100%;border-radius:13px;overflow:hidden;
+  background:#0e7490;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:900;color:#fff;
+}
+.av-inner img{width:100%;height:100%;object-fit:cover;display:block;}
+.fr-classic{background:#334155;}
+.fr-cyan{background:linear-gradient(135deg,#22d3ee,#0284c7);box-shadow:0 0 14px rgba(34,211,238,.55);}
+.fr-emerald{background:linear-gradient(135deg,#4ade80,#059669);box-shadow:0 0 12px rgba(34,197,94,.45);}
+.fr-amber{background:linear-gradient(135deg,#fde047,#ea580c);box-shadow:0 0 12px rgba(245,158,11,.45);}
+.fr-sakura{background:linear-gradient(135deg,#f9a8d4,#e11d48);}
+.fr-bamboo{background:linear-gradient(135deg,#86efac,#115e59);}
+.fr-thunder{background:linear-gradient(135deg,#38bdf8,#6366f1,#22d3ee);}
+.fr-crimson{background:linear-gradient(135deg,#fb7185,#991b1b,#fbbf24);}
+.fr-imperial{background:linear-gradient(135deg,#fef08a,#d97706,#b45309);box-shadow:0 0 16px rgba(234,179,8,.6);}
+.fr-phoenix{background:linear-gradient(135deg,#f97316,#ef4444,#eab308);box-shadow:0 0 18px rgba(249,115,22,.65);}
+.fr-void{background:linear-gradient(135deg,#a855f7,#06b6d4,#ec4899);box-shadow:0 0 18px rgba(168,85,247,.65);}
+.fr-celestial{background:linear-gradient(135deg,#22d3ee,#fde047,#ec4899,#a855f7);box-shadow:0 0 22px rgba(34,211,238,.75);}
+
+/* Market Visual Cards */
+.mkt-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);
+}
+.mkt-thumb{
+  height:92px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;
+}
+.stamp-seal{
+  width:52px;height:52px;border-radius:10px;border:3px solid #ef4444;
+  color:#ef4444;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;font-family:serif;background:rgba(239,68,68,.08);
+}
+
+/* Boss Battle Shake, Flash & Floating Damage */
+@keyframes hq-shake{0%,100%{transform:translateX(0);}18%{transform:translateX(-8px);}36%{transform:translateX(8px);}54%{transform:translateX(-6px);}72%{transform:translateX(6px);}90%{transform:translateX(-3px);}}
+@keyframes hq-hp-pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+@keyframes hq-dmg-float{0%{opacity:1;transform:translate(-50%,0) scale(.95);}15%{transform:translate(-50%,-10px) scale(1.18);}100%{opacity:0;transform:translate(-50%,-48px) scale(1.04);}}
+@keyframes hq-dmg-flash{0%{box-shadow:inset 0 0 0 0 rgba(239,68,68,0);}25%{box-shadow:inset 0 0 54px 12px rgba(239,68,68,.58);}100%{box-shadow:inset 0 0 0 0 rgba(239,68,68,0);}}
+.shake-hit{animation:hq-shake .42s ease;}
+.hp-critical{animation:hq-hp-pulse .85s infinite;}
+.dmg-flash{animation:hq-dmg-flash .48s ease;}
+.hp-pos{position:relative;}
+.dmg-pop{
+  position:absolute;left:50%;top:-10px;font-weight:900;font-size:19px;
+  pointer-events:none;z-index:12;animation:hq-dmg-float .95s ease-out forwards;
+  text-shadow:0 2px 10px rgba(0,0,0,.88);white-space:nowrap;
+}
+.dmg-pop.player{color:#fb7185;}
+.dmg-pop.boss{color:#4ade80;}
+.dmg-pop.crit{color:#fbbf24;font-size:21px;}
+.dmg-pop.heal{color:#4ade80;}
+.dmg-pop.shield{color:#22d3ee;}
+.boss-banner{
+  padding:10px 12px;border-radius:12px;font-size:12px;font-weight:800;
+  border:1px solid transparent;text-align:center;
+}
+.boss-banner.hit{background:rgba(244,63,94,.18);border-color:rgba(244,63,94,.48);color:#fda4af;}
+.boss-banner.ok{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.45);color:#86efac;}
+.boss-banner.shield{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.45);color:#67e8f9;}
+html:not(.dark) .boss-banner.hit{color:#be123c;}
+html:not(.dark) .boss-banner.ok{color:#15803d;}
+html:not(.dark) .boss-banner.shield{color:#0e7490;}
+
+
+/* Rarity cosmetics */
+.rarity-common{border-color:#94a3b8!important;}
+.rarity-rare{border-color:#38bdf8!important;box-shadow:0 0 12px rgba(56,189,248,.18);}
+.rarity-epic{border-color:#a855f7!important;box-shadow:0 0 14px rgba(168,85,247,.2);}
+.rarity-legendary{border-color:#fbbf24!important;box-shadow:0 0 16px rgba(251,191,36,.24);}
+.rarity-mythic{border:1px solid transparent!important;background:linear-gradient(120deg,rgba(124,58,237,.36),rgba(59,130,246,.32),rgba(236,72,153,.34)) padding-box,linear-gradient(120deg,#a78bfa,#60a5fa,#f9a8d4) border-box!important;box-shadow:0 0 20px rgba(168,85,247,.25);}
+.nc-astral{position:relative;overflow:hidden;background:linear-gradient(115deg,#6d4be8,#4b8de8 52%,#e58bcf)!important;border:1px solid rgba(226,210,255,.8)!important;box-shadow:0 0 22px rgba(167,139,250,.38);}
+.nc-astral:before{content:'星';position:absolute;right:8px;top:-25px;font-family:serif;font-size:110px;font-weight:900;color:rgba(255,255,255,.13);pointer-events:none;}
+/* Reference-inspired aurora finish is an additional Mythic style, not a global recolor. */
+.av-frame.fr-aurora{border:3px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#9b75ff,#60a5fa,#f5a3d7) border-box;box-shadow:0 0 16px rgba(168,139,250,.4);}
+
+/* Spin Wheel & Calendar */
+.wheel-wrap{position:relative;width:236px;height:236px;margin:0 auto;}
+.wheel-svg{width:100%;height:100%;transition:transform 4s cubic-bezier(.17,.67,.12,.99);}
+.wheel-pin{
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;
+  border-top:20px solid #f59e0b;z-index:5;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day{
+  aspect-ratio:1/1;border-radius:9px;background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
+}
+.cal-day.active{background:rgba(6,182,212,.26);border-color:var(--cyan);color:var(--cyan-hi);}
+.cal-day.today{outline:2px solid var(--gold);}
+
+@media(max-width:420px){
+  .app-header{padding:0 6px;gap:4px;}
+  .brand{font-size:13.5px;}
+  .coin-pill{padding:4px 7px;font-size:11px;}
+  .btn-icon,.logo-btn{width:32px;height:32px;min-width:32px;border-radius:9px;}
+}
+</style>
+</head>
+<body>
+
+<div id="toast-box"></div>
+<div id="modal-root" class="hidden"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-card stack">
+    <div class="between">
+      <div class="row">
+        <button type="button" class="logo-btn" id="login-logo-btn" data-act="logo-tap" title="HanziQuest">汉</button>
+        <div>
+          <div class="brand" style="font-size:19px;">Hanzi<span>Quest</span></div>
+          <div class="text-xxs text-muted">RPG Belajar Mandarin HSK 1–5+</div>
+        </div>
+      </div>
+      <button type="button" class="btn-icon" data-act="toggle-theme" aria-label="Ganti Tema">
+        <svg viewBox="0 0 24 24" class="icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg viewBox="0 0 24 24" class="icon-moon hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+
+    <div class="seg-tabs">
+      <button type="button" class="seg-tab active" id="auth-tab-in" data-act="auth-tab" data-v="in">Masuk</button>
+      <button type="button" class="seg-tab" id="auth-tab-up" data-act="auth-tab" data-v="up">Daftar Akun</button>
+    </div>
+
+    <div class="stack" style="gap:10px;">
+      <div>
+        <div class="text-xs fw-7 text-muted" style="margin-bottom:4px;">Email</div>
+        <input type="email" id="auth-email" placeholder="nama@email.com" autocomplete="email">
+      </div>
+      <div>
+        <div class="text-xs fw-7 text-muted" style="margin-bottom:4px;">Kata Sandi</div>
+        <div class="row">
+          <input type="password" id="auth-pass" placeholder="Minimal 6 karakter" autocomplete="current-password">
+          <button type="button" class="btn-icon" data-act="toggle-pw" aria-label="Lihat Kata Sandi">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="auth-confirm-wrap" class="hidden">
+        <div class="text-xs fw-7 text-muted" style="margin-bottom:4px;">Konfirmasi Kata Sandi</div>
+        <input type="password" id="auth-pass2" placeholder="Ulangi kata sandi">
+      </div>
+      <div class="text-xxs text-muted" style="margin:8px 0;">Catatan: akun dan progres tersimpan hanya di browser/perangkat ini. Jangan gunakan kata sandi penting yang dipakai di layanan lain.</div><div id="auth-err" class="text-xs text-rose hidden"></div>
+      <button type="button" class="btn btn-cyan btn-full" id="auth-submit-btn" data-act="auth-submit">Masuk ke HanziQuest</button>
+    </div>
+
+    <div class="text-xxs text-muted" style="text-align:center;">Progres tersimpan otomatis per email di perangkat ini.</div>
+  </div>
+</div>
+
+<!-- MAIN APP SHELL -->
+<div id="app-shell" class="app-layout hidden">
+
+  <!-- DESKTOP LEFT SIDEBAR (>= 960px) -->
+  <aside class="sidebar">
+    <div>
+      <div class="between">
+        <div class="row">
+          <button type="button" class="logo-btn" data-act="logo-tap" title="HanziQuest">汉</button>
+          <div class="brand" style="font-size:18px;">Hanzi<span>Quest</span></div>
+        </div>
+        <button type="button" class="gm-pill hidden" id="sb-gm-btn" data-act="open-gm">GM</button>
+      </div>
+      <nav class="sb-nav">
+        <button type="button" class="sb-btn active" data-act="nav" data-v="home">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Beranda</span>
+        </button>
+        <button type="button" class="sb-btn" data-act="nav" data-v="study">
+          <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Belajar</span>
+        </button>
+        <button type="button" class="sb-btn" data-act="nav" data-v="challenge">
+          <svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/></svg>
+          <span>Tantangan</span>
+        </button>
+        <button type="button" class="sb-btn" data-act="nav" data-v="world">
+          <svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+          <span>Dunia</span>
+        </button>
+        <button type="button" class="sb-btn" data-act="nav" data-v="market">
+          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Market</span>
+        </button>
+        <button type="button" class="sb-btn" data-act="nav" data-v="profile">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Profil</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="stack" style="gap:10px;">
+      <div class="sub stack" style="gap:6px;">
+        <div class="between"><span class="fw-9 text-em" id="sb-lvl">Level 1</span><span class="text-xxs text-cyan fw-7" id="sb-title">Beginner</span></div>
+        <div class="bar-bg" style="height:6px;"><div class="bar-fill bar-em" id="sb-exp-bar" style="width:0%;"></div></div>
+        <div class="between text-xxs fw-7"><span class="text-gold" id="sb-coins">0 Koin</span><span id="sb-streak">1 hr</span></div>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn-icon" data-act="toggle-theme" aria-label="Ganti tema" title="Ganti tema"><svg viewBox="0 0 24 24" class="icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l-1.41 1.41M17.66 6.34l1.41-1.41"/></svg><svg viewBox="0 0 24 24" class="icon-moon hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <button type="button" class="btn btn-sm btn-rose" data-act="logout">Keluar</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MOBILE HEADER (< 960px) -->
+  <header class="app-header">
+    <div class="hdr-left">
+      <button type="button" class="logo-btn" data-act="logo-tap" title="HanziQuest">汉</button>
+      <div class="brand">Hanzi<span>Quest</span></div>
+      <button type="button" class="gm-pill hidden" id="hdr-gm-btn" data-act="open-gm">GM</button>
+    </div>
+    <div class="hdr-right">
+      <button type="button" class="coin-pill" data-act="nav" data-v="market">
+        <span class="coin-dot"></span><span id="hdr-coins">0</span>
+      </button>
+      <button type="button" class="btn-icon" data-act="toggle-theme" aria-label="Ganti Tema">
+        <svg viewBox="0 0 24 24" class="icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg viewBox="0 0 24 24" class="icon-moon hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="btn-icon" data-act="logout" aria-label="Keluar">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main"></main>
+
+  <!-- MOBILE BOTTOM NAV (< 960px) -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-act="nav" data-v="home">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="nav" data-v="study">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Belajar</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="nav" data-v="challenge">
+      <svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/></svg>
+      <span>Tantangan</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="nav" data-v="world">
+      <svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+      <span>Dunia</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="nav" data-v="market">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Market</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="nav" data-v="profile">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Profil</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* === 1. SAFE STORAGE === */
+var memStore = {};
+var safeStorage = {
+  get: function(k){ try{ return window.localStorage.getItem(k); }catch(e){ return Object.prototype.hasOwnProperty.call(memStore,k)?memStore[k]:null; } },
+  set: function(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){ memStore[k]=String(v); } },
+  del: function(k){ try{ window.localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
+};
+
+/* === 2. PURE-JS HASH (NO crypto.subtle) === */
+function hashStr(s){
+  s = String(s || '');
+  var h1 = 0x811c9dc5, h2 = 5381;
+  for(var i=0;i<s.length;i++){
+    var c = s.charCodeAt(i);
+    h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+    h2 = ((h2<<5)+h2)+c; h2 = h2|0;
+  }
+  return ((h1>>>0).toString(16)) + '_' + ((h2>>>0).toString(16));
+}
+var DEFAULT_GM_PIN_HASH = hashStr(atob('NzE3OTc='));
+
+/* === 3. HELPERS === */
+function byId(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmtNum(n){ return String(Math.floor(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function toast(msg, type){
+  var box=byId('toast-box'); if(!box) return;
+  var el=document.createElement('div'); el.className='toast '+(type||''); el.textContent=msg;
+  box.appendChild(el); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 2500);
+}
+function openModal(html){
+  var r=byId('modal-root'); if(!r) return;
+  r.innerHTML='<div class="modal-bg" id="modal-bg"><div class="modal-box">'+html+'</div></div>';
+  r.classList.remove('hidden');
+  var bg=byId('modal-bg'); if(bg) bg.addEventListener('click',function(e){ if(e.target===bg) closeModal(); });
+}
+function closeModal(){ var r=byId('modal-root'); if(r){ r.classList.add('hidden'); r.innerHTML=''; } }
+function getTitleForLevel(lvl){
+  if(lvl>=51) return 'Grandmaster';
+  if(lvl>=41) return 'Master';
+  if(lvl>=31) return 'Expert';
+  if(lvl>=21) return 'Scholar';
+  if(lvl>=11) return 'Apprentice';
+  return 'Beginner';
+}
+function expForLevel(lvl){ return 400 + (lvl-1)*50; }
+function shuffle(a){ var r=a.slice(); for(var i=r.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=r[i]; r[i]=r[j]; r[j]=t; } return r; }
+
+/* === 4. LAZY HANZI WRITER LOADER (Non-blocking) === */
+var hwState = 'idle'; // idle | loading | ready | fail
+var hwCallbacks = [];
+var hwWriter = null;
+function loadHanziWriter(cb){
+  if(hwState === 'ready' && window.HanziWriter){ cb(true); return; }
+  if(hwState === 'fail'){ cb(false); return; }
+  hwCallbacks.push(cb);
+  if(hwState === 'loading') return;
+  hwState = 'loading';
+  var done = false;
+  var sc = document.createElement('script');
+  sc.src = 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js';
+  sc.async = true;
+  var timer = setTimeout(function(){
+    if(done) return; done = true; hwState = 'fail';
+    hwCallbacks.forEach(function(fn){ fn(false); }); hwCallbacks = [];
+  }, 5500);
+  sc.onload = function(){
+    if(done) return; done = true; clearTimeout(timer);
+    hwState = window.HanziWriter ? 'ready' : 'fail';
+    hwCallbacks.forEach(function(fn){ fn(hwState==='ready'); }); hwCallbacks = [];
+  };
+  sc.onerror = function(){
+    if(done) return; done = true; clearTimeout(timer); hwState = 'fail';
+    hwCallbacks.forEach(function(fn){ fn(false); }); hwCallbacks = [];
+  };
+  document.head.appendChild(sc);
+}
+
+/* === 5. AUDIO ENGINE === */
+var AudioEngine = {
+  ctx: null,
+  ensureCtx: function(){
+    try{ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; if(!this.ctx) this.ctx=new AC(); if(this.ctx.state==='suspended') this.ctx.resume(); return this.ctx; }catch(e){ return null; }
+  },
+  speak: function(text, rate){
+    try{ if(!window.speechSynthesis) return; window.speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(String(text||'')); u.lang='zh-CN'; u.rate=rate||(state&&state.settings?state.settings.speechRate:0.9)||0.9; window.speechSynthesis.speak(u); }catch(e){}
+  },
+  tone: function(f,d,t,v,s){
+    try{ if(state&&state.settings&&state.settings.sfx===false) return; var c=this.ensureCtx(); if(!c) return; var n=c.currentTime, o=c.createOscillator(), g=c.createGain(); o.type=t||'sine'; o.frequency.setValueAtTime(f,n); if(s) o.frequency.exponentialRampToValueAtTime(s,n+d); g.gain.setValueAtTime(v||0.08,n); g.gain.exponentialRampToValueAtTime(0.001,n+d); o.connect(g); g.connect(c.destination); o.start(n); o.stop(n+d+0.02); }catch(e){}
+  },
+  sfxCorrect:function(){ this.tone(587,0.1,'sine',0.08); setTimeout(function(){AudioEngine.tone(880,0.15,'sine',0.09);},70); },
+  sfxWrong:function(){ this.tone(220,0.2,'sawtooth',0.08,120); },
+  sfxCoin:function(){ this.tone(988,0.08,'sine',0.07); setTimeout(function(){AudioEngine.tone(1319,0.12,'sine',0.07);},65); },
+  sfxLevelUp:function(){ [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){AudioEngine.tone(f,0.18,'triangle',0.1);},i*80); }); },
+  sfxBossHit:function(){ this.tone(320,0.14,'square',0.1,110); },
+  sfxBossCrit:function(){ this.tone(420,0.18,'sawtooth',0.12,95); setTimeout(function(){AudioEngine.tone(880,0.14,'triangle',0.08);},50); },
+  sfxPlayerDamage:function(){
+    try{
+      if(state&&state.settings&&state.settings.sfx===false) return;
+      if(navigator.vibrate) navigator.vibrate(140);
+      var c=this.ensureCtx(); if(!c) return; var now=c.currentTime, o=c.createOscillator(), g=c.createGain();
+      o.type='sawtooth'; o.frequency.setValueAtTime(190,now); o.frequency.exponentialRampToValueAtTime(52,now+0.24);
+      g.gain.setValueAtTime(0.18,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.28);
+      o.connect(g); g.connect(c.destination); o.start(now); o.stop(now+0.29);
+    }catch(e){}
+  },
+  sfxShieldBlock:function(){ this.tone(660,0.12,'triangle',0.1); setTimeout(function(){AudioEngine.tone(990,0.16,'triangle',0.1);},55); },
+  sfxHeal:function(){ [440,554,659,880].forEach(function(f,i){ setTimeout(function(){AudioEngine.tone(f,0.14,'sine',0.08);},i*60); }); },
+  sfxBuff:function(){ [392,523,659].forEach(function(f,i){ setTimeout(function(){AudioEngine.tone(f,0.14,'triangle',0.08);},i*55); }); },
+  sfxDebuff:function(){ this.tone(330,0.24,'sawtooth',0.09,130); },
+  sfxVictory:function(){ [523,659,784,1047,1319].forEach(function(f,i){ setTimeout(function(){AudioEngine.tone(f,0.2,'triangle',0.1);},i*90); }); },
+  sfxDefeat:function(){ [330,277,220,165].forEach(function(f,i){ setTimeout(function(){AudioEngine.tone(f,0.24,'sawtooth',0.08);},i*110); }); }
+};
+
+/* === 6. COMPLETE HSK 1-4 VOCABULARY DATABASE (OCR-CLEANED) === */
+var RAW_HSK1 = "爱|ài|mencintai;八|bā|delapan;爸爸|bà ba|ayah;杯子|bēi zi|gelas;北京|běi jīng|Beijing;本|běn|jilid/buku;不客气|bú kè qi|sama-sama;不|bù|tidak;菜|cài|sayur/masakan;茶|chá|teh;吃|chī|makan;出租车|chū zū chē|taksi;打电话|dǎ diàn huà|menelepon;大|dà|besar;的|de|milik;点|diǎn|jam/titik;电脑|diàn nǎo|komputer;电视|diàn shì|televisi;电影|diàn yǐng|film;东西|dōng xi|benda/barang;都|dōu|semua;读|dú|membaca;对不起|duì bu qǐ|maaf;多|duō|banyak;多少|duō shǎo|berapa;儿子|ér zi|anak laki-laki;二|èr|dua;饭店|fàn diàn|restoran;飞机|fēi jī|pesawat;分钟|fēn zhōng|menit;高兴|gāo xìng|senang;个|gè|buah/orang;工作|gōng zuò|bekerja;狗|gǒu|anjing;汉语|hàn yǔ|bahasa Mandarin;好|hǎo|baik;号|hào|tanggal/nomor;喝|hē|minum;和|hé|dan;很|hěn|sangat;后面|hòu miàn|belakang;回|huí|kembali;会|huì|bisa/akan;几|jǐ|berapa;家|jiā|rumah/keluarga;叫|jiào|bernama;今天|jīn tiān|hari ini;九|jiǔ|sembilan;开|kāi|membuka/menyetir;看|kàn|melihat;看见|kàn jiàn|melihat;块|kuài|yuan/potong;来|lái|datang;老师|lǎo shī|guru;了|le|sudah;冷|lěng|dingin;里|lǐ|di dalam;六|liù|enam;吗|ma|apakah;妈妈|mā ma|ibu;买|mǎi|membeli;猫|māo|kucing;没关系|méi guān xi|tidak apa-apa;没有|méi yǒu|tidak ada;米饭|mǐ fàn|nasi;名字|míng zi|nama;明天|míng tiān|besok;哪|nǎ|mana;哪儿|nǎ er|di mana;那|nà|itu;呢|ne|bagaimana dengan;能|néng|dapat/bisa;你|nǐ|kamu;年|nián|tahun;女儿|nǚ ér|anak perempuan;朋友|péng you|teman;漂亮|piào liang|cantik;苹果|píng guǒ|apel;七|qī|tujuh;前面|qián miàn|depan;钱|qián|uang;请|qǐng|silakan/undang;去|qù|pergi;热|rè|panas;人|rén|orang;认识|rèn shi|kenal;三|sān|tiga;商店|shāng diàn|toko;上|shàng|atas/naik;上午|shàng wǔ|pagi;少|shǎo|sedikit;谁|shéi|siapa;什么|shén me|apa;十|shí|sepuluh;时候|shí hou|waktu/saat;是|shì|adalah;书|shū|buku;水|shuǐ|air;水果|shuǐ guǒ|buah;睡觉|shuì jiào|tidur;说|shuō|berbicara;四|sì|empat;岁|suì|umur;他|tā|dia (lk);她|tā|dia (pr);太|tài|terlalu;天气|tiān qì|cuaca;听|tīng|mendengar;同学|tóng xué|teman sekelas;喂|wèi|halo (telp);我|wǒ|saya;我们|wǒ men|kami;五|wǔ|lima;喜欢|xǐ huan|suka;下|xià|bawah/turun;下午|xià wǔ|sore;下雨|xià yǔ|hujan;先生|xiān sheng|tuan;现在|xiàn zài|sekarang;想|xiǎng|ingin/pikir;小|xiǎo|kecil;小姐|xiǎo jie|nona;些|xiē|beberapa;写|xiě|menulis;谢谢|xiè xie|terima kasih;星期|xīng qī|minggu/hari;学生|xué sheng|pelajar;学习|xué xí|belajar;学校|xué xiào|sekolah;一|yī|satu;一点儿|yī diǎn er|sedikit;衣服|yī fu|pakaian;医生|yī shēng|dokter;医院|yī yuàn|rumah sakit;椅子|yǐ zi|kursi;有|yǒu|punya/ada;月|yuè|bulan;再见|zài jiàn|sampai jumpa;在|zài|di/sedang;怎么|zěn me|bagaimana;怎么样|zěn me yàng|bagaimana kabar;这|zhè|ini;中国|zhōng guó|Tiongkok;中午|zhōng wǔ|siang;住|zhù|tinggal;桌子|zhuō zi|meja;字|zì|huruf;昨天|zuó tiān|kemarin;做|zuò|melakukan;坐|zuò|duduk";
+
+var RAW_HSK2 = "吧|ba|ya/lah;白|bái|putih;百|bǎi|seratus;帮助|bāng zhù|membantu;报纸|bào zhǐ|koran;比|bǐ|dibanding;别|bié|jangan;宾馆|bīn guǎn|hotel;长|cháng|panjang;唱歌|chàng gē|menyanyi;出|chū|keluar;穿|chuān|memakai;次|cì|kali;从|cóng|dari;错|cuò|salah;打篮球|dǎ lán qiú|main basket;大家|dà jiā|semua orang;到|dào|sampai;得|de|partikel pelengkap;等|děng|menunggu;弟弟|dì di|adik laki-laki;第一|dì yī|pertama;懂|dǒng|mengerti;对|duì|benar;房间|fáng jiān|kamar;非常|fēi cháng|sangat;服务员|fú wù yuán|pelayan;高|gāo|tinggi;告诉|gào su|memberitahu;哥哥|gē ge|kakak laki-laki;给|gěi|memberi;公共汽车|gōng gòng qì chē|bus umum;公司|gōng sī|perusahaan;贵|guì|mahal;过|guo|pernah;还|hái|masih/juga;孩子|hái zi|anak;好吃|hǎo chī|enak;黑|hēi|hitam;红|hóng|merah;火车站|huǒ chē zhàn|stasiun kereta;机场|jī chǎng|bandara;鸡蛋|jī dàn|telur ayam;件|jiàn|buah (baju);教室|jiào shì|ruang kelas;姐姐|jiě jie|kakak perempuan;介绍|jiè shào|memperkenalkan;进|jìn|masuk;近|jìn|dekat;就|jiù|langsung/hanya;觉得|jué de|merasa;咖啡|kā fēi|kopi;开始|kāi shǐ|mulai;考试|kǎo shì|ujian;可能|kě néng|mungkin;可以|kě yǐ|boleh;课|kè|pelajaran;快|kuài|cepat;快乐|kuài lè|bahagia;累|lèi|lelah;离|lí|jarak dari;两|liǎng|dua (jumlah);零|líng|nol;路|lù|jalan;旅游|lǚ yóu|wisata;卖|mài|menjual;慢|màn|lambat;忙|máng|sibuk;每|měi|setiap;妹妹|mèi mei|adik perempuan;门|mén|pintu;面条|miàn tiáo|mi;男|nán|laki-laki;您|nín|Anda (sopan);牛奶|niú nǎi|susu;女|nǚ|perempuan;旁边|páng biān|sebelah;跑步|pǎo bù|lari pagi;便宜|pián yi|murah;票|piào|tiket;妻子|qī zi|istri;起床|qǐ chuáng|bangun tidur;千|qiān|seribu;铅笔|qiān bǐ|pensil;晴|qíng|cerah;去年|qù nián|tahun lalu;让|ràng|membiarkan;日|rì|hari/tanggal;上班|shàng bān|masuk kerja;身体|shēn tǐ|tubuh/kesehatan;生病|shēng bìng|sakit;生日|shēng rì|ulang tahun;时间|shí jiān|waktu;事情|shì qing|urusan/hal;手表|shǒu biǎo|jam tangan;手机|shǒu jī|ponsel;说话|shuō huà|berbicara;送|sòng|mengirim/mengantar;虽然…但是…|suī rán…dàn shì…|walaupun…tetapi…;它|tā|ia (benda/hewan);踢足球|tī zú qiú|main sepak bola;题|tí|soal;跳舞|tiào wǔ|menari;外|wài|luar;完|wán|selesai;玩|wán|bermain;晚上|wǎn shang|malam;往|wǎng|ke arah;为什么|wèi shén me|mengapa;问|wèn|bertanya;问题|wèn tí|masalah/pertanyaan;希望|xī wàng|berharap;西瓜|xī guā|semangka;洗|xǐ|mencuci;小时|xiǎo shí|jam (durasi);笑|xiào|tertawa;新|xīn|baru;姓|xìng|marga;休息|xiū xi|istirahat;雪|xuě|salju;颜色|yán sè|warna;眼睛|yǎn jing|mata;羊肉|yáng ròu|daging kambing;药|yào|obat;要|yào|mau/perlu;也|yě|juga;一下|yī xià|sebentar;已经|yǐ jīng|sudah;一起|yī qǐ|bersama;意思|yì si|arti/maksud;因为…所以…|yīn wèi…suǒ yǐ…|karena…maka…;阴|yīn|mendung;游泳|yóu yǒng|berenang;右边|yòu bian|kanan;鱼|yú|ikan;远|yuǎn|jauh;运动|yùn dòng|olahraga;再|zài|lagi;早上|zǎo shang|pagi;丈夫|zhàng fu|suami;找|zhǎo|mencari;着|zhe|sedang (kondisi);真|zhēn|sungguh;正在|zhèng zài|sedang berlangsung;知道|zhī dào|tahu;准备|zhǔn bèi|bersiap;走|zǒu|berjalan;最|zuì|paling;左边|zuǒ bian|kiri";
+
+var RAW_HSK3 = "啊|a|ah/wah;阿姨|ā yí|bibi;矮|ǎi|pendek;爱好|ài hào|hobi;安静|ān jìng|tenang;把|bǎ|partikel objek;搬|bān|memindahkan;班|bān|kelas;办法|bàn fǎ|cara;办公室|bàn gōng shì|kantor;半|bàn|setengah;帮忙|bāng máng|menolong;包|bāo|tas;饱|bǎo|kenyang;北方|běi fāng|utara;被|bèi|oleh (pasif);鼻子|bí zi|hidung;比较|bǐ jiào|cukup/banding;比赛|bǐ sài|lomba;笔记本|bǐ jì běn|buku catatan;必须|bì xū|harus;变化|biàn huà|perubahan;别人|bié rén|orang lain;冰箱|bīng xiāng|kulkas;不但…而且…|bù dàn…ér qiě…|tidak hanya…tetapi juga…;菜单|cài dān|menu;参加|cān jiā|mengikuti;草|cǎo|rumput;层|céng|lantai/lapis;差|chà|kurang/buruk;超市|chāo shì|supermarket;衬衫|chèn shān|kemeja;城市|chéng shì|kota;成绩|chéng jì|nilai;迟到|chí dào|terlambat;除了|chú le|selain;船|chuán|kapal;春|chūn|musim semi;词典|cí diǎn|kamus;聪明|cōng ming|pintar;打扫|dǎ sǎo|membersihkan;打算|dǎ suàn|berencana;带|dài|membawa;担心|dān xīn|khawatir;蛋糕|dàn gāo|kue;当然|dāng rán|tentu saja;地|de|partikel kata kerja;灯|dēng|lampu;地方|dì fang|tempat;地铁|dì tiě|MRT;地图|dì tú|peta;电梯|diàn tī|lift;电子邮件|diàn zǐ yóu jiàn|email;东|dōng|timur;冬|dōng|musim dingin;动物|dòng wù|hewan;短|duǎn|pendek;段|duàn|bagian;锻炼|duàn liàn|olahraga;多么|duō me|betapa;饿|è|lapar;耳朵|ěr duo|telinga;发|fā|mengirim;发烧|fā shāo|demam;发现|fā xiàn|menemukan;方便|fāng biàn|praktis;放|fàng|meletakkan;放心|fàng xīn|tenang;分|fēn|menit/poin;复习|fù xí|mengulang pelajaran;附近|fù jìn|sekitar;干净|gān jìng|bersih;感冒|gǎn mào|flu;感兴趣|gǎn xìng qù|tertarik;刚才|gāng cái|baru saja;个子|gè zi|tinggi badan;根据|gēn jù|berdasarkan;跟|gēn|dengan;更|gèng|lebih;公斤|gōng jīn|kilogram;公园|gōng yuán|taman;故事|gù shi|cerita;刮风|guā fēng|angin bertiup;关|guān|menutup;关系|guān xì|hubungan;关心|guān xīn|peduli;关于|guān yú|tentang;国家|guó jiā|negara;过|guò|melewati;过去|guò qu|masa lalu;还是|hái shì|atau/tetap;害怕|hài pà|takut;黑板|hēi bǎn|papan tulis;后来|hòu lái|kemudian;护照|hù zhào|paspor;花|huā|bunga;画|huà|menggambar;坏|huài|rusak/buruk;欢迎|huān yíng|selamat datang;环境|huán jìng|lingkungan;还|huán|mengembalikan;换|huàn|menukar;黄河|huáng hé|Sungai Kuning;回答|huí dá|menjawab;会议|huì yì|rapat;或者|huò zhě|atau;几乎|jī hū|hampir;机会|jī huì|kesempatan;极|jí|sangat sekali;季节|jì jié|musim;记得|jì de|ingat;检查|jiǎn chá|memeriksa;简单|jiǎn dān|sederhana;健康|jiàn kāng|sehat;见面|jiàn miàn|bertemu;讲|jiǎng|menjelaskan;教|jiào|mengajar;角|jiǎo|sudut;脚|jiǎo|kaki;接|jiē|menerima;街道|jiē dào|jalan raya;节目|jié mù|acara;结束|jié shù|berakhir;节日|jié rì|hari raya;解决|jiě jué|menyelesaikan;借|jiè|meminjam;经常|jīng cháng|sering;经过|jīng guò|melewati;经理|jīng lǐ|manajer;久|jiǔ|lama;旧|jiù|lama/usang;句子|jù zi|kalimat;决定|jué dìng|memutuskan;可爱|kě ài|imut;渴|kě|haus;刻|kè|seperempat jam;客人|kè rén|tamu;空调|kōng tiáo|AC;口|kǒu|mulut;哭|kū|menangis;裤子|kù zi|celana;筷子|kuài zi|sumpit;蓝|lán|biru;老|lǎo|tua;离开|lí kāi|meninggalkan;礼物|lǐ wù|hadiah;历史|lì shǐ|sejarah;脸|liǎn|wajah;练习|liàn xí|latihan;辆|liàng|unit (kendaraan);聊天|liáo tiān|mengobrol;了解|liǎo jiě|memahami;邻居|lín jū|tetangga;留学|liú xué|kuliah luar negeri;楼|lóu|gedung;绿|lǜ|hijau;马|mǎ|kuda;马上|mǎ shàng|segera;满意|mǎn yì|puas;帽子|mào zi|topi;米|mǐ|meter/beras;面包|miàn bāo|roti;明白|míng bai|mengerti;拿|ná|mengambil;奶奶|nǎi nai|nenek;南|nán|selatan;难|nán|sulit;难过|nán guò|sedih;年级|nián jí|tingkat kelas;年轻|nián qīng|muda;鸟|niǎo|burung;努力|nǔ lì|giat/rajin;爬山|pá shān|mendaki gunung;盘子|pán zi|piring;胖|pàng|gemuk;啤酒|pí jiǔ|bir;皮鞋|pí xié|sepatu kulit;瓶子|píng zi|botol;其实|qí shí|sebenarnya;其他|qí tā|lainnya;奇怪|qí guài|aneh;骑|qí|mengendarai;起飞|qǐ fēi|lepas landas;起来|qǐ lái|bangun/mulai;清楚|qīng chu|jelas;请假|qǐng jià|minta izin;秋|qiū|musim gugur;裙子|qún zi|rok;然后|rán hòu|kemudian;热情|rè qíng|ramah;认为|rèn wéi|berpendapat;认真|rèn zhēn|serius;容易|róng yì|mudah;如果|rú guǒ|jika;伞|sǎn|payung;上网|shàng wǎng|internet;声音|shēng yīn|suara;生气|shēng qì|marah;世界|shì jiè|dunia;试|shì|mencoba;瘦|shòu|kurus;叔叔|shū shu|paman;舒服|shū fu|nyaman;数学|shù xué|matematika;树|shù|pohon;刷牙|shuā yá|sikat gigi;双|shuāng|pasang;水平|shuǐ píng|level;司机|sī jī|supir;太阳|tài yáng|matahari;特别|tè bié|istimewa;疼|téng|sakit;提高|tí gāo|meningkatkan;体育|tǐ yù|olahraga;甜|tián|manis;条|tiáo|buah (panjang);同事|tóng shì|rekan kerja;同意|tóng yì|setuju;头发|tóu fa|rambut;突然|tū rán|tiba-tiba;图书馆|tú shū guǎn|perpustakaan;腿|tuǐ|kaki;完成|wán chéng|menyelesaikan;碗|wǎn|mangkuk;万|wàn|sepuluh ribu;忘记|wàng jì|lupa;为|wèi|untuk;为了|wèi le|demi;位|wèi|orang (sopan);文化|wén huà|budaya;西|xī|barat;习惯|xí guàn|kebiasaan;洗手间|xǐ shǒu jiān|toilet;洗澡|xǐ zǎo|mandi;夏|xià|musim panas;先|xiān|lebih dulu;相信|xiāng xìn|percaya;香蕉|xiāng jiāo|pisang;像|xiàng|seperti;向|xiàng|ke arah;小心|xiǎo xīn|hati-hati;校长|xiào zhǎng|kepala sekolah;新闻|xīn wén|berita;新鲜|xīn xiān|segar;信用卡|xìn yòng kǎ|kartu kredit;行李箱|xíng li xiāng|koper;熊猫|xióng māo|panda;需要|xū yào|membutuhkan;选择|xuǎn zé|memilih;要求|yāo qiú|syarat;爷爷|yé ye|kakek;一直|yī zhí|terus menerus;一定|yī dìng|pasti;一共|yī gòng|total;一会儿|yī huì er|sebentar;一样|yī yàng|sama;以前|yǐ qián|dahulu;一般|yī bān|biasa;一边|yī biān|sambil;音乐|yīn yuè|musik;银行|yín háng|bank;饮料|yǐn liào|minuman;应该|yīng gāi|seharusnya;影响|yǐng xiǎng|pengaruh;用|yòng|menggunakan;游戏|yóu xì|permainan;有名|yǒu míng|terkenal;又|yòu|lagi;遇到|yù dào|bertemu;元|yuán|yuan;愿意|yuàn yì|bersedia;月亮|yuè liang|bulan;越|yuè|semakin;站|zhàn|stasiun/berdiri;张|zhāng|lembar;长|zhǎng|tumbuh;着急|zháo jí|cemas;照顾|zhào gu|merawat;照片|zhào piàn|foto;照相机|zhào xiàng jī|kamera;只|zhǐ|hanya;只有…才…|zhǐ yǒu…cái…|hanya…baru…;中间|zhōng jiān|tengah;中文|zhōng wén|bahasa Mandarin;终于|zhōng yú|akhirnya;种|zhǒng|jenis;重要|zhòng yào|penting;周末|zhōu mò|akhir pekan;主要|zhǔ yào|utama;注意|zhù yì|memperhatikan;自己|zì jǐ|diri sendiri;自行车|zì xíng chē|sepeda;总是|zǒng shì|selalu;嘴|zuǐ|mulut;最后|zuì hòu|terakhir;最近|zuì jìn|akhir-akhir ini;作业|zuò yè|PR/tugas";
+
+var RAW_HSK4 = "爱情|ài qíng|cinta;安排|ān pái|mengatur;安全|ān quán|aman;按时|àn shí|tepat waktu;按照|àn zhào|sesuai dengan;百分之|bǎi fēn zhī|persen;棒|bàng|hebat;包子|bāo zi|bakpao;保护|bǎo hù|melindungi;保证|bǎo zhèng|menjamin;报名|bào míng|mendaftar;抱|bào|memeluk;抱歉|bào qiàn|mohon maaf;倍|bèi|kali lipat;本来|běn lái|sebenarnya;笨|bèn|bodoh;比如|bǐ rú|misalnya;毕业|bì yè|lulus;遍|biàn|kali (tuntas);标准|biāo zhǔn|standar;表格|biǎo gé|formulir;表示|biǎo shì|menyatakan;表演|biǎo yǎn|pertunjukan;表扬|biǎo yáng|memuji;饼干|bǐng gān|biskuit;并且|bìng qiě|serta/dan;博士|bó shì|doktor;不得不|bù dé bù|terpaksa;不过|bú guò|namun;不管|bù guǎn|tidak peduli;不仅|bù jǐn|tidak hanya;部分|bù fen|bagian;擦|cā|mengelap;猜|cāi|menebak;材料|cái liào|bahan;参观|cān guān|mengunjungi;餐厅|cān tīng|restoran;厕所|cè suǒ|toilet;差不多|chà bu duō|hampir sama;尝|cháng|mencicipi;长城|cháng chéng|Tembok Besar;长江|cháng jiāng|Sungai Yangtze;场|chǎng|lapangan;超过|chāo guò|melebihi;乘坐|chéng zuò|menaiki;成功|chéng gōng|berhasil;成为|chéng wéi|menjadi;诚实|chéng shí|jujur;吃惊|chī jīng|terkejut;重新|chóng xīn|mengulang lagi;抽烟|chōu yān|merokok;出差|chū chāi|dinas luar;出发|chū fā|berangkat;出生|chū shēng|lahir;出现|chū xiàn|muncul;厨房|chú fáng|dapur;传真|chuán zhēn|faks;窗户|chuāng hu|jendela;词语|cí yǔ|kosakata;从来|cóng lái|dari dulu;粗心|cū xīn|ceroboh;存|cún|menyimpan;错误|cuò wù|kesalahan;答案|dá àn|jawaban;打扮|dǎ ban|berdandan;打扰|dǎ rǎo|mengganggu;打印|dǎ yìn|mencetak;打招呼|dǎ zhāo hu|menyapa;打折|dǎ zhé|diskon;打针|dǎ zhēn|suntik;大概|dà gài|kira-kira;大使馆|dà shǐ guǎn|kedutaan;大约|dà yuē|sekitar;大夫|dài fu|dokter;戴|dài|memakai;当|dāng|ketika;当时|dāng shí|saat itu;刀|dāo|pisau;导游|dǎo yóu|pemandu wisata;倒|dào|menuangkan;到处|dào chù|di mana-mana;到底|dào dǐ|sebenarnya;道歉|dào qiàn|minta maaf;得意|dé yì|bangga diri;得|dé|mendapat;登机牌|dēng jī pái|boarding pass;低|dī|rendah;底|dǐ|dasar/akhir;地点|dì diǎn|lokasi;地球|dì qiú|bumi;地址|dì zhǐ|alamat;掉|diào|jatuh;调查|diào chá|survei;丢|diū|hilang;动作|dòng zuò|gerakan;堵车|dǔ chē|macet;肚子|dù zi|perut;短信|duǎn xìn|SMS;对话|duì huà|dialog;对面|duì miàn|seberang;对于|duì yú|mengenai;儿童|ér tóng|anak-anak;而|ér|sedangkan;发生|fā shēng|terjadi;发展|fā zhǎn|berkembang;法律|fǎ lǜ|hukum;翻译|fān yì|menerjemahkan;烦恼|fán nǎo|gelisah;反对|fǎn duì|menentang;方法|fāng fǎ|metode;方面|fāng miàn|aspek;方向|fāng xiàng|arah;房东|fáng dōng|pemilik rumah;放弃|fàng qì|menyerah;放暑假|fàng shǔ jià|libur panas;放松|fàng sōng|rileks;份|fèn|porsi;丰富|fēng fù|kaya/beragam;否则|fǒu zé|kalau tidak;符合|fú hé|sesuai;付款|fù kuǎn|membayar;复印|fù yìn|fotokopi;复杂|fù zá|rumit;富|fù|kaya;父亲|fù qīn|ayah;负责|fù zé|bertanggung jawab;改变|gǎi biàn|mengubah;干杯|gān bēi|bersulang;感动|gǎn dòng|terharu;感觉|gǎn jué|perasaan;感情|gǎn qíng|emosi;感谢|gǎn xiè|berterima kasih;敢|gǎn|berani;赶|gǎn|mengejar;干|gàn|mengerjakan;刚|gāng|baru saja;高速公路|gāo sù gōng lù|jalan tol;胳膊|gē bo|lengan;各|gè|masing-masing;公里|gōng lǐ|kilometer;功夫|gōng fu|kungfu;工资|gōng zī|gaji;共同|gòng tóng|bersama;够|gòu|cukup;购物|gòu wù|belanja;估计|gū jì|memperkirakan;鼓励|gǔ lì|menyemangati;故意|gù yì|sengaja;顾客|gù kè|pelanggan;挂|guà|menggantung;关键|guān jiàn|kunci;观众|guān zhòng|penonton;管理|guǎn lǐ|mengelola;光|guāng|cahaya;广播|guǎng bō|siaran;广告|guǎng gào|iklan;逛|guàng|jalan-jalan;规定|guī dìng|aturan;国籍|guó jí|kewarganegaraan;国际|guó jì|internasional;果汁|guǒ zhī|jus buah;过程|guò chéng|proses;海洋|hǎi yáng|lautan;害羞|hài xiū|malu;寒假|hán jià|libur dingin;汗|hàn|keringat;航班|háng bān|penerbangan;好处|hǎo chu|manfaat;好像|hǎo xiàng|sepertinya;号码|hào mǎ|nomor;合格|hé gé|memenuhi syarat;合适|hé shì|cocok;盒子|hé zi|kotak;厚|hòu|tebal;后悔|hòu huǐ|menyesal;互联网|hù lián wǎng|internet;互相|hù xiāng|saling;护士|hù shi|perawat;怀疑|huái yí|meragukan;回忆|huí yì|kenangan;活动|huó dòng|kegiatan;活泼|huó po|ceria;火|huǒ|api;获得|huò dé|memperoleh;基础|jī chǔ|dasar;激动|jī dòng|bersemangat;积极|jī jí|aktif;积累|jī lěi|mengumpulkan;即使|jí shǐ|meskipun;及时|jí shí|tepat waktu;寄|jì|mengirim (pos);技术|jì shù|teknologi;既然|jì rán|karena sudah;继续|jì xù|melanjutkan;计划|jì huà|rencana;记者|jì zhě|wartawan;加班|jiā bān|lembur;加油站|jiā yóu zhàn|SPBU;家具|jiā jù|perabotan;假|jiǎ|palsu/libur;价格|jià gé|harga;坚持|jiān chí|bertahan;减肥|jiǎn féi|diet;减少|jiǎn shǎo|mengurangi;建议|jiàn yì|saran;将来|jiāng lái|masa depan;奖金|jiǎng jīn|bonus;降低|jiàng dī|menurunkan;降落|jiàng luò|mendarat;交|jiāo|menyerahkan;交流|jiāo liú|bertukar info;交通|jiāo tōng|lalu lintas;郊区|jiāo qū|pinggiran kota;骄傲|jiāo ào|bangga;饺子|jiǎo zi|pangsit;教授|jiào shòu|profesor;教育|jiào yù|pendidikan;接受|jiē shòu|menerima;接着|jiē zhe|selanjutnya;结果|jié guǒ|hasil;节|jié|perayaan;节约|jié yuē|hemat;解释|jiě shì|menjelaskan;尽管|jǐn guǎn|meskipun;紧张|jǐn zhāng|gugup;禁止|jìn zhǐ|dilarang;进行|jìn xíng|melaksanakan;京剧|jīng jù|opera Beijing;精彩|jīng cǎi|luar biasa;经济|jīng jì|ekonomi;经历|jīng lì|pengalaman;经验|jīng yàn|keahlian;景色|jǐng sè|pemandangan;警察|jǐng chá|polisi;竞争|jìng zhēng|bersaing;竟然|jìng rán|ternyata;镜子|jìng zi|cermin;究竟|jiū jìng|sebenarnya;举|jǔ|mengangkat;举办|jǔ bàn|menyelenggarakan;举行|jǔ xíng|mengadakan;拒绝|jù jué|menolak;聚会|jù huì|pesta kumpul;距离|jù lí|jarak;开玩笑|kāi wán xiào|bercanda;开心|kāi xīn|senang;看法|kàn fǎ|pendapat;烤鸭|kǎo yā|bebek panggang;考虑|kǎo lǜ|mempertimbangkan;棵|kē|batang (pohon);科学|kē xué|sains;咳嗽|ké sou|batuk;可怜|kě lián|kasihan;可是|kě shì|tetapi;可惜|kě xī|sayang sekali;客厅|kè tīng|ruang tamu;肯定|kěn dìng|pasti;空|kōng|kosong;空气|kōng qì|udara;恐怕|kǒng pà|takutnya;苦|kǔ|pahit;矿泉水|kuàng quán shuǐ|air mineral;困|kùn|mengantuk;困难|kùn nan|kesulitan;垃圾桶|lā jī tǒng|tempat sampah;拉|lā|menarik;辣|là|pedas;来不及|lái bu jí|tidak sempat;来得及|lái de jí|masih sempat;来自|lái zì|berasal dari;懒|lǎn|malas;浪费|làng fèi|boros;浪漫|làng màn|romantis;老虎|lǎo hǔ|harimau;冷静|lěng jìng|tenang;理发|lǐ fà|potong rambut;理解|lǐ jiě|memahami;理想|lǐ xiǎng|cita-cita;礼拜天|lǐ bài tiān|hari Minggu;礼貌|lǐ mào|sopan;例如|lì rú|misalnya;力气|lì qi|tenaga;厉害|lì hai|hebat;俩|liǎ|berdua;联系|lián xì|menghubungi;连|lián|bahkan;凉快|liáng kuai|sejuk;零钱|líng qián|uang receh;另外|lìng wài|selain itu;流利|liú lì|lancar;流行|liú xíng|populer;留|liú|tinggal;旅行|lǚ xíng|bepergian;乱|luàn|berantakan;律师|lǜ shī|pengacara;麻烦|má fan|merepotkan;马虎|mǎ hu|ceroboh;满|mǎn|penuh;毛|máo|bulu/sen;毛巾|máo jīn|handuk;美丽|měi lì|indah;梦|mèng|mimpi;迷路|mí lù|tersesat;密码|mì mǎ|kata sandi;免费|miǎn fèi|gratis;秒|miǎo|detik;民族|mín zú|suku bangsa;母亲|mǔ qīn|ibu;目的|mù dì|tujuan;耐心|nài xīn|sabar;难道|nán dào|masakan;难受|nán shòu|tidak nyaman;内|nèi|dalam;内容|nèi róng|isi;能力|néng lì|kemampuan;年龄|nián líng|usia;弄|nòng|mengerjakan;暖和|nuǎn huo|hangat;偶尔|ǒu ěr|kadang-kadang;排队|pái duì|mengantre;排列|pái liè|menyusun;判断|pàn duàn|menilai;陪|péi|menemani;批评|pī píng|mengkritik;皮肤|pí fū|kulit;脾气|pí qi|temperamen;篇|piān|artikel;骗|piàn|menipu;乒乓球|pīng pāng qiú|tenis meja;平时|píng shí|biasanya;破|pò|rusak;葡萄|pú tao|anggur;普遍|pǔ biàn|umum;普通话|pǔ tōng huà|Mandarin standar;其次|qí cì|kedua;其中|qí zhōng|di antaranya;气候|qì hòu|iklim;千万|qiān wàn|jangan sampai;签证|qiān zhèng|visa;敲|qiāo|mengetuk;桥|qiáo|jembatan;巧克力|qiǎo kè lì|cokelat;亲戚|qīn qi|kerabat;轻|qīng|ringan;轻松|qīng sōng|santai;情况|qíng kuàng|situasi;穷|qióng|miskin;区别|qū bié|perbedaan;取|qǔ|mengambil;全部|quán bù|semuanya;缺点|quē diǎn|kekurangan;缺少|quē shǎo|kekurangan;却|què|tetapi;确实|què shí|sungguh;然而|rán ér|namun;热闹|rè nao|ramai;任何|rèn hé|apa pun;任务|rèn wu|tugas;扔|rēng|membuang;仍然|réng rán|masih tetap;日记|rì jì|buku harian;入口|rù kǒu|pintu masuk;散步|sàn bù|jalan santai;森林|sēn lín|hutan;沙发|shā fā|sofa;伤心|shāng xīn|patah hati;商量|shāng liang|berdiskusi;稍微|shāo wēi|sedikit;勺子|sháo zi|sendok;社会|shè huì|masyarakat;深|shēn|dalam;申请|shēn qǐng|melamar;甚至|shèn zhì|bahkan;生活|shēng huó|kehidupan;生命|shēng mìng|nyawa;生意|shēng yì|bisnis;省|shěng|provinsi;剩|shèng|tersisa;失败|shī bài|gagal;失望|shī wàng|kecewa;师傅|shī fu|master;十分|shí fēn|sangat;实际|shí jì|nyata;实在|shí zài|sungguh;使|shǐ|membuat;使用|shǐ yòng|menggunakan;世纪|shì jì|abad;是否|shì fǒu|apakah;适合|shì hé|cocok;适应|shì yìng|beradaptasi;收|shōu|menerima;收入|shōu rù|penghasilan;收拾|shōu shi|membereskan;首都|shǒu dū|ibu kota;首先|shǒu xiān|pertama-tama;受不了|shòu bù liǎo|tak tahan;受到|shòu dào|menerima;售货员|shòu huò yuán|pramuniaga;输|shū|kalah;熟悉|shú xī|akrab;数量|shù liàng|jumlah;数字|shù zì|angka;帅|shuài|tampan;顺便|shùn biàn|sekalian;顺利|shùn lì|lancar;顺序|shùn xù|urutan;说明|shuō míng|menjelaskan;硕士|shuò shì|magister;死|sǐ|meninggal;速度|sù dù|kecepatan;塑料袋|sù liào dài|kantong plastik;酸|suān|asam;随便|suí biàn|terserah;随着|suí zhe|seiring;孙子|sūn zi|cucu;所有|suǒ yǒu|semua;台|tái|panggung;抬|tái|mengangkat;态度|tài du|sikap;弹钢琴|tán gāng qín|main piano;谈|tán|berbicara;汤|tāng|sup;糖|táng|gula;躺|tǎng|berbaring;趟|tàng|kali (perjalanan);讨论|tǎo lùn|berdiskusi;讨厌|tǎo yàn|benci;特点|tè diǎn|ciri khas;提|tí|mengangkat;提供|tí gōng|menyediakan;提前|tí qián|lebih awal;提醒|tí xǐng|mengingatkan;填空|tián kòng|mengisi titik;条件|tiáo jiàn|syarat;停|tíng|berhenti;挺|tǐng|cukup/sangat;通过|tōng guò|melewati;通知|tōng zhī|pengumuman;同情|tóng qíng|simpati;同时|tóng shí|sekaligus;推|tuī|mendorong;推迟|tuī chí|menunda;脱|tuō|melepas;袜子|wà zi|kaus kaki;完全|wán quán|sepenuhnya;往往|wǎng wǎng|sering kali;网球|wǎng qiú|tenis;网站|wǎng zhàn|situs web;危险|wēi xiǎn|berbahaya;卫生间|wèi shēng jiān|kamar mandi;味道|wèi dào|rasa/bau;温度|wēn dù|suhu;文章|wén zhāng|artikel;污染|wū rǎn|polusi;无|wú|tidak ada;无聊|wú liáo|bosan;无论|wú lùn|bagaimanapun;误会|wù huì|salah paham;吸引|xī yǐn|menarik;西红柿|xī hóng shì|tomat;咸|xián|asin;现金|xiàn jīn|uang tunai;羡慕|xiàn mù|kagum;相反|xiāng fǎn|sebaliknya;相同|xiāng tóng|sama;香|xiāng|harum;详细|xiáng xì|rinci;响|xiǎng|berbunyi;橡皮|xiàng pí|penghapus;消息|xiāo xi|kabar;小吃|xiǎo chī|jajanan;小伙子|xiǎo huo zi|pemuda;小说|xiǎo shuō|novel;效果|xiào guǒ|efek;笑话|xiào huà|lelucon;心情|xīn qíng|suasana hati;辛苦|xīn kǔ|lelah bekerja;信封|xìn fēng|amplop;信息|xìn xī|informasi;信心|xìn xīn|percaya diri;兴奋|xīng fèn|bersemangat;行|xíng|boleh/bisa;醒|xǐng|terbangun;幸福|xìng fú|bahagia;性别|xìng bié|jenis kelamin;性格|xìng gé|karakter;修理|xiū lǐ|memperbaiki;许多|xǔ duō|banyak;学期|xué qī|semester;压力|yā lì|tekanan;牙膏|yá gāo|pasta gigi;亚洲|yà zhōu|Asia;严格|yán gé|ketat;严重|yán zhòng|serius;盐|yán|garam;研究|yán jiū|meneliti;演出|yǎn chū|pentas;演员|yǎn yuán|aktor;眼镜|yǎn jìng|kacamata;阳光|yáng guāng|sinar matahari;养成|yǎng chéng|membiasakan;样子|yàng zi|penampilan;邀请|yāo qǐng|mengundang;要是|yào shi|kalau;钥匙|yào shi|kunci;也许|yě xǔ|mungkin;叶子|yè zi|daun;页|yè|halaman;一切|yī qiè|segalanya;以|yǐ|dengan;以为|yǐ wéi|mengira;意见|yì jiàn|pendapat;艺术|yì shù|seni;因此|yīn cǐ|oleh karena itu;引起|yǐn qǐ|menimbulkan;印象|yìn xiàng|kesan;赢|yíng|menang;应聘|yìng pìn|melamar kerja;永远|yǒng yuǎn|selamanya;勇敢|yǒng gǎn|berani;优点|yōu diǎn|kelebihan;优秀|yōu xiù|unggul;幽默|yōu mò|humoris;尤其|yóu qí|terutama;由|yóu|oleh;由于|yóu yú|karena;邮局|yóu jú|kantor pos;友好|yǒu hǎo|ramah;友谊|yǒu yì|persahabatan;有趣|yǒu qù|menarik;于是|yú shì|lalu;愉快|yú kuài|gembira;与|yǔ|dengan;羽毛球|yǔ máo qiú|bulu tangkis;语法|yǔ fǎ|tata bahasa;语言|yǔ yán|bahasa;预习|yù xí|mempersiapkan;原来|yuán lái|ternyata;原谅|yuán liàng|memaafkan;原因|yuán yīn|alasan;约会|yuē huì|kencan/janji;阅读|yuè dú|membaca;云|yún|awan;允许|yǔn xǔ|mengizinkan;杂志|zá zhì|majalah;咱们|zán men|kita;暂时|zàn shí|sementara;脏|zāng|kotor;责任|zé rèn|tanggung jawab;增加|zēng jiā|menambah;占线|zhàn xiàn|telepon sibuk;招聘|zhāo pìn|rekrutmen;照|zhào|memotret;真正|zhēn zhèng|sungguhan;整理|zhěng lǐ|merapikan;正常|zhèng cháng|normal;正好|zhèng hǎo|kebetulan;正确|zhèng què|benar;正式|zhèng shì|resmi;证明|zhèng míng|membuktikan;之|zhī|dari;支持|zhī chí|mendukung;知识|zhī shi|pengetahuan;值得|zhí de|layak;植物|zhí wù|tumbuhan;直接|zhí jiē|langsung;职业|zhí yè|profesi;只好|zhǐ hǎo|terpaksa;只要|zhǐ yào|asalkan;指|zhǐ|menunjuk;至少|zhì shǎo|setidaknya;质量|zhì liàng|kualitas;重|zhòng|berat;重点|zhòng diǎn|poin penting;重视|zhòng shì|mementingkan;周围|zhōu wéi|sekitar;主意|zhǔ yi|ide;祝贺|zhù hè|selamat;著名|zhù míng|terkenal;专门|zhuān mén|khusus;专业|zhuān yè|jurusan;转|zhuǎn|berbelok;赚|zhuàn|menghasilkan uang;准确|zhǔn què|akurat;准时|zhǔn shí|tepat waktu;仔细|zǐ xì|teliti;自然|zì rán|alami;自信|zì xìn|percaya diri;总结|zǒng jié|kesimpulan;租|zū|menyewa;最好|zuì hǎo|sebaiknya;尊重|zūn zhòng|menghormati;左右|zuǒ yòu|sekitar;作家|zuò jiā|penulis;作用|zuò yòng|fungsi;作者|zuò zhě|pengarang;座|zuò|unit (gedung);座位|zuò wèi|tempat duduk";
+
+function parseVocab(raw, hsk){
+  var out = [];
+  if(!raw) return out;
+  var items = raw.split(';');
+  for(var i=0;i<items.length;i++){
+    var p = items[i].split('|');
+    if(p.length>=3 && p[0].trim()){
+      out.push({ id:'h'+hsk+'_'+i, hz:p[0].trim(), py:p[1].trim(), id_meaning:p[2].trim(), hsk:hsk });
+    }
+  }
+  return out;
+}
+var BASE_VOCAB = parseVocab(RAW_HSK1,1).concat(parseVocab(RAW_HSK2,2), parseVocab(RAW_HSK3,3), parseVocab(RAW_HSK4,4));
+
+/* === 7. VARIED CONTEXTUAL EXAMPLE SENTENCES ENGINE === */
+var CURATED_SENT = {
+  '学习': [['我每天学习汉语。','Wǒ měi tiān xué xí Hàn yǔ.','Saya belajar bahasa Mandarin setiap hari.'],['他在图书馆认真学习。','Tā zài tú shū guǎn rèn zhēn xué xí.','Dia belajar dengan serius di perpustakaan.']],
+  '法律': [['我们都要遵守法律。','Wǒ men dōu yào zūn shǒu fǎ lǜ.','Kita semua harus mematuhi hukum.'],['这个律师很了解法律。','Zhè ge lǜ shī hěn liǎo jiě fǎ lǜ.','Pengacara ini sangat memahami hukum.']],
+  '喜欢': [['我非常喜欢喝茶。','Wǒ fēi cháng xǐ huan hē chá.','Saya sangat suka minum teh.'],['你喜欢什么颜色？','Nǐ xǐ huan shén me yán sè?','Warna apa yang kamu suka?']],
+  '朋友': [['他是我的好朋友。','Tā shì wǒ de hǎo péng you.','Dia adalah teman baik saya.'],['周末我和朋友去吃饭。','Zhōu mò wǒ hé péng you qù chī fàn.','Akhir pekan saya pergi makan bersama teman.']]
+};
+function getExamples(w){
+  if(!w) return [];
+  // Hanya contoh yang telah dikurasi dan diverifikasi; jangan mengarang kalimat.
+  return CURATED_SENT[w.hz] || [];
+}
+
+/* === 8. MARKET CATALOG & RICH INLINE SVG ILLUSTRATIONS === */
+var FRAMES = [
+  { id:'fr-classic', name:'Klasik Batu', rarity:'common', price:0 },
+  { id:'fr-cyan', name:'Cyan Neon', rarity:'common', price:150 },
+  { id:'fr-emerald', name:'Giok Hijau', rarity:'common', price:220 },
+  { id:'fr-bamboo', name:'Bambu Rimba', rarity:'rare', price:420 },
+  { id:'fr-amber', name:'Lentera Emas', rarity:'rare', price:520 },
+  { id:'fr-sakura', name:'Bunga Sakura', rarity:'rare', price:600 },
+  { id:'fr-thunder', name:'Petir Langit', rarity:'epic', price:1050 },
+  { id:'fr-crimson', name:'Merah Kekaisaran', rarity:'epic', price:1250 },
+  { id:'fr-imperial', name:'Mahkota Emas', rarity:'legendary', price:1900 },
+  { id:'fr-phoenix', name:'Sayap Phoenix', rarity:'legendary', price:2200 },
+  { id:'fr-void', name:'Kosmos Ungu', rarity:'mythic', price:3000 },
+  { id:'fr-celestial', name:'Naga Langit', rarity:'mythic', price:3500 },
+  { id:'fr-aurora', name:'Aurora Astral', rarity:'mythic', price:4200 },
+  { id:'fr-starlight', name:'Cahaya Bintang', rarity:'legendary', price:2600 }
+];
+var NAMECARDS = [
+  { id:'nc-obsidian', name:'Obsidian Laut', rarity:'common', price:0 },
+  { id:'nc-cyan-wave', name:'Gelombang Cyan', rarity:'common', price:200 },
+  { id:'nc-bamboo', name:'Hutan Bambu', rarity:'common', price:280 },
+  { id:'nc-sakura', name:'Malam Sakura', rarity:'rare', price:520 },
+  { id:'nc-sunset', name:'Senja Kota', rarity:'rare', price:600 },
+  { id:'nc-jade-mist', name:'Kabut Giok', rarity:'rare', price:680 },
+  { id:'nc-midnight', name:'Langit Malam', rarity:'epic', price:1150 },
+  { id:'nc-crimson', name:'Istana Merah', rarity:'epic', price:1300 },
+  { id:'nc-thunder', name:'Badai Biru', rarity:'epic', price:1450 },
+  { id:'nc-lotus', name:'Teratai Mistis', rarity:'legendary', price:2100 },
+  { id:'nc-imperial', name:'Tahta Emas', rarity:'legendary', price:2400 },
+  { id:'nc-dragon', name:'Naga Api', rarity:'mythic', price:3200 },
+  { id:'nc-celestial', name:'Fajar Langit', rarity:'mythic', price:4000 },
+  { id:'nc-astral', name:'星 • Astral', rarity:'mythic', price:4500 },
+  { id:'nc-moonlit', name:'Bulan Giok', rarity:'legendary', price:2800 }
+];
+var STAMPS = [
+  { id:'st-none', name:'Tanpa Stempel', symbol:'', rarity:'common', price:0 },
+  { id:'st-scholar', name:'Cap Pelajar', symbol:'学', rarity:'rare', price:450 },
+  { id:'st-jade', name:'Cap Giok', symbol:'悟', rarity:'epic', price:980 },
+  { id:'st-master', name:'Cap Guru', symbol:'师', rarity:'legendary', price:1600 },
+  { id:'st-dragon', name:'Cap Naga', symbol:'龙', rarity:'mythic', price:2600 }
+];
+var SHOP_ITEMS = [
+  { id:'potion_hp_s', name:'Ramuan HP Kecil', rarity:'common', price:60, cat:'heal', col:'#ef4444', desc:'+30 HP saat Boss Battle.' },
+  { id:'potion_hp_m', name:'Ramuan HP Besar', rarity:'rare', price:130, cat:'heal', col:'#f43f5e', desc:'+65 HP saat Boss Battle.' },
+  { id:'potion_hp_full', name:'Elixir Pemulih Penuh', rarity:'epic', price:240, cat:'heal', col:'#ec4899', desc:'Pulihkan HP ke 100/100.' },
+  { id:'boss_potion', name:'Ramuan Serangan Boss', rarity:'rare', price:180, cat:'buff', col:'#f97316', desc:'+60% DMG (5 serangan).' },
+  { id:'jade_shield', name:'Perisai Giok', rarity:'rare', price:120, cat:'buff', col:'#14b8a6', desc:'Tangkis 1 serangan Boss.' },
+  { id:'hint_scroll', name:'Gulungan Petunjuk', rarity:'common', price:75, cat:'buff', col:'#eab308', desc:'Coret 2 pilihan salah.' },
+  { id:'exp_boost', name:'Ramuan EXP 2x', rarity:'rare', price:150, cat:'buff', col:'#22c55e', desc:'2x EXP selama 10 aksi.' },
+  { id:'coin_magnet', name:'Magnet Koin 2x', rarity:'epic', price:150, cat:'buff', col:'#f59e0b', desc:'2x Koin selama 10 aksi.' },
+  { id:'weaken_mist', name:'Racun Pelemah', rarity:'rare', price:110, cat:'debuff', col:'#a855f7', desc:'Boss ATK -50% (3 salah).' },
+  { id:'frost_seal', name:'Jimat Pembeku', rarity:'epic', price:160, cat:'debuff', col:'#06b6d4', desc:'Tahan 1x + Boss +25% DMG.' },
+  { id:'ember_bomb', name:'Bom Api', rarity:'epic', price:140, cat:'debuff', col:'#dc2626', desc:'35 DMG instan ke Boss!' },
+  { id:'streak_shield', name:'Jimat Streak', rarity:'rare', price:400, cat:'util', col:'#38bdf8', desc:'Lindungi streak 1x.' },
+  { id:'spin_ticket', name:'Tiket Putar Ulang', rarity:'rare', price:350, cat:'util', col:'#fbbf24', desc:'+1 Daily Spin.' },
+  { id:'lucky_chest_item', name:'Lucky Chest', rarity:'epic', price:900, cat:'chest', col:'#f59e0b', desc:'+1 peti hadiah acak.' },
+  { id:'mystery_cosmetic', name:'Peti Kosmetik Misteri', rarity:'legendary', price:1800, cat:'chest', col:'#c084fc', desc:'1 Bingkai/Kartu acak.' },
+  { id:'starlight_potion', name:'Elixir Cahaya Bintang', rarity:'epic', price:260, cat:'buff', col:'#8b5cf6', desc:'Ramuan langka untuk petualang.' },
+  { id:'coin_compass', name:'Kompas Pemburu Koin', rarity:'rare', price:190, cat:'util', col:'#fbbf24', desc:'Menambah peluang bonus koin pada aktivitas berikutnya.' },
+  { id:'dragon_relic', name:'Relik Naga Kuno', rarity:'legendary', price:0, cat:'chest', col:'#f59e0b', desc:'Relik eksklusif hadiah Boss.' }
+];
+var BOSSES = [
+  { hsk:1, name:'Bronze Lantern Guardian', hp:100, dmg:14, exp:180, coins:120 },
+  { hsk:2, name:'Jade River Serpent', hp:130, dmg:18, exp:260, coins:180 },
+  { hsk:3, name:'Storm Cloud Tiger', hp:180, dmg:22, exp:360, coins:260 },
+  { hsk:4, name:'Crimson Dragon Emperor', hp:250, dmg:26, exp:500, coins:380 },
+  { hsk:5, name:'Celestial Phoenix', hp:320, dmg:30, exp:720, coins:550 }
+];
+var SPIN_PRIZES = [
+  { label:'50', coins:50, col:'#0891b2' },{ label:'120', coins:120, col:'#0e7490' },
+  { label:'20', coins:20, col:'#1e293b' },{ label:'200', coins:200, col:'#d97706' },
+  { label:'80', coins:80, col:'#0284c7' },{ label:'150', coins:150, col:'#059669' },
+  { label:'300', coins:300, col:'#7c3aed' },{ label:'40', coins:40, col:'#334155' }
+];
+var RIVALS = [
+  { name:'Lin Wei', exp:18500, level:38, mmr:1480 },
+  { name:'Mei Ling', exp:12400, level:28, mmr:1320 },
+  { name:'Chen Hao', exp:7900, level:19, mmr:1180 },
+  { name:'Raka Putra', exp:4200, level:12, mmr:1040 },
+  { name:'Siti Aisyah', exp:2100, level:7, mmr:960 }
+];
+
+function renderItemThumb(it){
+  if(it.t === 'frame'){
+    var av = (state && state.avatarData) ? '<img src="'+state.avatarData+'" alt="">' : '汉';
+    return '<div class="mkt-thumb"><div class="av-frame '+it.id+'" style="width:62px;height:62px;min-width:62px;"><div class="av-inner" style="font-size:24px;">'+av+'</div></div></div>';
+  }
+  if(it.t === 'card'){
+    return '<div class="mkt-thumb" style="padding:6px;"><div class="profile-hero '+it.id+'" style="width:100%;height:100%;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px;"><div style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.22);"></div><div style="flex:1;"><div style="height:7px;width:65%;border-radius:4px;background:rgba(255,255,255,.7);margin-bottom:5px;"></div><div style="height:5px;width:45%;border-radius:4px;background:rgba(34,197,94,.85);"></div></div></div></div>';
+  }
+  if(it.t === 'stamp'){
+    var st = STAMPS.filter(function(x){return x.id===it.id;})[0];
+    return '<div class="mkt-thumb"><div class="stamp-seal">'+(st && st.symbol ? st.symbol : '无')+'</div></div>';
+  }
+  var obj = getItemObj(it.id) || { col:'#06b6d4', cat:'buff' };
+  var svg = '';
+  if(obj.cat === 'heal' || it.id === 'boss_potion' || it.id === 'exp_boost' || it.id === 'weaken_mist'){
+    svg = '<svg viewBox="0 0 64 64" width="58" height="58"><rect x="25" y="10" width="14" height="7" rx="2" fill="#cbd5e1"/><path d="M26 17h12v10l12 20a6 6 0 0 1-5 9H19a6 6 0 0 1-5-9l12-20V17z" fill="#1e293b" stroke="'+obj.col+'" stroke-width="3"/><path d="M19 42h26l5 8a3 3 0 0 1-2.6 4.5H16.6A3 3 0 0 1 14 50l5-8z" fill="'+obj.col+'" opacity=".9"/><circle cx="28" cy="46" r="2.2" fill="#fff" opacity=".75"/><circle cx="37" cy="49" r="1.6" fill="#fff" opacity=".65"/></svg>';
+  } else if(it.id === 'jade_shield' || it.id === 'streak_shield'){
+    svg = '<svg viewBox="0 0 64 64" width="58" height="58"><path d="M32 8l20 8v15c0 13-8.5 22-20 25-11.5-3-20-12-20-25V16l20-8z" fill="'+obj.col+'" opacity=".22" stroke="'+obj.col+'" stroke-width="3.5"/><path d="M32 16l12 5v9c0 8-5 14-12 16-7-2-12-8-12-16v-9l12-5z" fill="'+obj.col+'" opacity=".85"/></svg>';
+  } else if(it.id === 'hint_scroll'){
+    svg = '<svg viewBox="0 0 64 64" width="58" height="58"><rect x="14" y="14" width="36" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><path d="M22 26h20M22 33h16M22 40h12" stroke="#b45309" stroke-width="3" stroke-linecap="round"/></svg>';
+  } else if(it.id === 'ember_bomb'){
+    svg = '<svg viewBox="0 0 64 64" width="58" height="58"><circle cx="30" cy="36" r="18" fill="#1e293b" stroke="#ef4444" stroke-width="3"/><path d="M38 20c4-6 10-8 14-6-1 6-5 10-10 11" fill="#f59e0b"/><circle cx="24" cy="30" r="4" fill="#ef4444" opacity=".6"/></svg>';
+  } else if(it.id === 'frost_seal'){
+    svg = '<svg viewBox="0 0 64 64" width="58" height="58"><polygon points="32,8 46,20 46,44 32,56 18,44 18,20" fill="rgba(6,182,212,.2)" stroke="#22d3ee" stroke-width="3"/><path d="M32 16v32M20 24l24 16M44 24L20 40" stroke="#67e8f9" stroke-width="2.5"/></svg>';
+  } else if(it.id === 'lucky_chest_item' || it.id === 'mystery_cosmetic'){
+    svg = '<svg viewBox="0 0 64 64" width="58" height="58"><rect x="10" y="22" width="44" height="30" rx="5" fill="#78350f" stroke="'+obj.col+'" stroke-width="3"/><path d="M10 34h44" stroke="'+obj.col+'" stroke-width="3"/><rect x="27" y="29" width="10" height="10" rx="2" fill="'+obj.col+'"/></svg>';
+  } else {
+    svg = '<svg viewBox="0 0 64 64" width="58" height="58"><circle cx="32" cy="32" r="20" fill="'+obj.col+'" opacity=".22" stroke="'+obj.col+'" stroke-width="3"/><path d="M32 18v28M18 32h28" stroke="'+obj.col+'" stroke-width="3.5" stroke-linecap="round"/></svg>';
+  }
+  return '<div class="mkt-thumb">'+svg+'</div>';
+}
+
+/* === 9. GLOBAL STATE === */
+var state = null;
+var currentEmail = '';
+var isGmMode = false;
+var authTab = 'in';
+var currentTab = 'home'; // home | study | challenge | market | profile
+var challengeSub = 'quest'; // quest | hsk | boss | arena | pvp
+var studyMode = ''; // '' (hub) | flashcard | quiz | match | stroke | sentence | listen
+var studyHsk = 0;
+var studyOnlyDue = false;
+var studyCur = null;
+var studyFlipped = false;
+var studyOpts = [];
+var strokeCharIdx = 0;
+var strokeSpeed = 1.0; // 0.5 | 1.0 | 1.8
+var strokeShowOrder = false;
+var strokeShowPinyin = false;
+var strokeMode = 'animate'; // animate | quiz
+var strokeCountDone = 0;
+var strokeCountTotal = 0;
+var matchState = null;
+var sentState = null;
+var bossSession = null;
+var arenaSession = null;
+var hskExam = null;
+var pvpSub = 'quick'; // quick | local | ghost
+var pvpSession = null;
+var marketCat = 'all';
+var marketSort = 'price-asc';
+var profileSub = 'menu'; // menu | frames | cards | bag | stats | calendar | leaderboard | notes
+var gmTab = 'char';
+var gmTapCount = 0;
+var gmTapTimer = null;
+var gmFails = 0;
+var gmLockUntil = 0;
+var spinAngle = 0;
+var spinning = false;
+var calCursor = new Date();
+var calSelected = todayKey();
+var dictSearch = '';
+var dictPage = 1;
+var dictPageSize = 24;
+var dictHsk = 0;
+var mzHasStroke = false;
+var mzDrawing = false;
+var mzPoints = 0;
+
+function makeFreshState(name){
+  return {
+    name: name || 'Mandarin Adventurer',
+    bio: 'Menjelajahi dunia aksara Mandarin!',
+    avatarData: '',
+    level: 1, exp: 0, totalExp: 0, coins: 300,
+    streak: 1, lastLogin: todayKey(),
+    srs: {}, customVocab: [], notes: [], dailyLog: {},
+    questDay: todayKey(),
+    daily: { review:0, learn:0, exp:0, claimed:{} },
+    weekly: { master:0, review:0, arena:0, claimed:{} },
+    bossDefeated: {}, hskBest: {},
+    arenaWins: 0, pvpMmr: 1000, pvpWins: 0, pvpLosses: 0,
+    worldUnlocked: ['village'], dungeonWins: 0, npcTalks: 0,
+    reviewsTotal: 0, correctTotal: 0, wrongTotal: 0,
+    spinDate: '', extraSpins: 0, chests: 1,
+    ownedFrames: ['fr-classic'], ownedCards: ['nc-obsidian'], ownedStamps: ['st-none'],
+    activeFrame: 'fr-classic', activeCard: 'nc-obsidian', activeStamp: 'st-none',
+    inventory: { potion_hp_s:2, jade_shield:1, hint_scroll:1 },
+    activeBuffs: { exp2x:0, coin2x:0 },
+    settings: { dark:true, speechRate:0.9, sfx:true, customGmPinHash:null }
+  };
+}
+function normalizeState(raw){
+  var f = makeFreshState();
+  var r = (raw && typeof raw==='object') ? raw : {};
+  for(var k in f){ if(Object.prototype.hasOwnProperty.call(f,k) && r[k]!==undefined && r[k]!==null) f[k]=r[k]; }
+  if(!f.srs||typeof f.srs!=='object') f.srs={};
+  if(!Array.isArray(f.customVocab)) f.customVocab=[];
+  if(!Array.isArray(f.notes)) f.notes=[];
+  if(!f.dailyLog||typeof f.dailyLog!=='object') f.dailyLog={};
+  if(!f.daily||!f.daily.claimed) f.daily={review:0,learn:0,exp:0,claimed:{}};
+  if(!f.weekly||!f.weekly.claimed) f.weekly={master:0,review:0,arena:0,claimed:{}};
+  if(!f.bossDefeated) f.bossDefeated={};
+  if(!Array.isArray(f.worldUnlocked)) f.worldUnlocked=['village'];
+  if(typeof f.dungeonWins!=='number'||!isFinite(f.dungeonWins)) f.dungeonWins=0;
+  if(typeof f.npcTalks!=='number'||!isFinite(f.npcTalks)) f.npcTalks=0;
+  ['level','exp','totalExp','coins','streak','pvpMmr','pvpWins','pvpLosses'].forEach(function(k){ var n=Number(f[k]); f[k]=isFinite(n)?Math.max(0,Math.floor(n)):0; });
+  f.level=Math.max(1,f.level); f.pvpMmr=Math.max(800,f.pvpMmr);
+  if(!f.hskBest) f.hskBest={};
+  if(!Array.isArray(f.ownedFrames)) f.ownedFrames=['fr-classic'];
+  if(!Array.isArray(f.ownedCards)) f.ownedCards=['nc-obsidian'];
+  if(!Array.isArray(f.ownedStamps)) f.ownedStamps=['st-none'];
+  if(!f.inventory) f.inventory={potion_hp_s:2,jade_shield:1,hint_scroll:1};
+  if(!f.activeBuffs) f.activeBuffs={exp2x:0,coin2x:0};
+  if(!f.settings) f.settings={dark:true,speechRate:0.9,sfx:true,customGmPinHash:null};
+  if(f.questDay !== todayKey()){ f.questDay = todayKey(); f.daily = { review:0, learn:0, exp:0, claimed:{} }; }
+  return f;
+}
+function storageKey(){ return isGmMode ? 'hanziquest_gm_state' : ('hanziquest_user_'+hashStr(currentEmail)); }
+function saveState(){ if(state) try{ safeStorage.set(storageKey(), JSON.stringify(state)); }catch(e){} }
+function getAllVocab(){ return BASE_VOCAB.concat((state&&state.customVocab)?state.customVocab:[]); }
+function getItemObj(id){ for(var i=0;i<SHOP_ITEMS.length;i++) if(SHOP_ITEMS[i].id===id) return SHOP_ITEMS[i]; return null; }
+function getStampSymbol(id){ for(var i=0;i<STAMPS.length;i++) if(STAMPS[i].id===id) return STAMPS[i].symbol; return ''; }
+function rarityBadge(r){
+  var cls = r==='mythic'?'badge-pr':r==='legendary'?'badge-gd':r==='epic'?'badge-rs':r==='rare'?'badge':'badge-em';
+  return '<span class="badge '+cls+'">'+r.toUpperCase()+'</span>';
+}
+
+/* === 10. REWARDS, SRS & QUESTS === */
+function gainReward(exp, coins, src){
+  var eM = (state.activeBuffs.exp2x||0)>0 ? 2 : 1;
+  var cM = (state.activeBuffs.coin2x||0)>0 ? 2 : 1;
+  var ge = Math.round(exp*eM), gc = Math.round(coins*cM);
+  if(eM>1) state.activeBuffs.exp2x--;
+  if(cM>1) state.activeBuffs.coin2x--;
+  state.exp += ge; state.totalExp += ge; state.coins += gc; state.daily.exp += ge;
+  var tk = todayKey(); state.dailyLog[tk] = (state.dailyLog[tk]||0) + ge;
+  var lvlUp = false;
+  while(state.exp >= expForLevel(state.level)){ state.exp -= expForLevel(state.level); state.level++; lvlUp=true; }
+  if(lvlUp){ AudioEngine.sfxLevelUp(); toast('LEVEL UP! Level '+state.level+' ('+getTitleForLevel(state.level)+')','ok'); }
+  else if(gc>0 && src!=='silent') AudioEngine.sfxCoin();
+  saveState(); updateShell();
+  return { exp:ge, coins:gc };
+}
+function applySrs(id, q){
+  var now = Date.now();
+  var rec = state.srs[id] || { interval:0, ease:2.5, reps:0, due:0, mastered:false };
+  var isNew = !state.srs[id], wasM = !!rec.mastered;
+  if(q<3){ rec.reps=0; rec.interval=1; rec.due=now+60000; rec.mastered=false; state.wrongTotal++; }
+  else {
+    rec.reps++;
+    rec.interval = rec.reps===1?1:rec.reps===2?3:Math.round(rec.interval*rec.ease);
+    rec.ease = Math.max(1.3, rec.ease + (q===5?0.15:q===4?0.05:-0.1));
+    rec.due = now + rec.interval*86400000;
+    if(rec.reps>=2 || q===5) rec.mastered = true;
+    state.correctTotal++;
+  }
+  state.srs[id]=rec; state.reviewsTotal++; state.daily.review++; state.weekly.review++;
+  if(isNew) state.daily.learn++;
+  if(!wasM && rec.mastered) state.weekly.master++;
+  saveState();
+}
+function getDueWords(){ var now=Date.now(); return getAllVocab().filter(function(w){ var r=state.srs[w.id]; return r && (r.due||0)<=now; }); }
+function getHskStats(hsk){
+  var l=getAllVocab().filter(function(w){ return hsk===5?w.hsk>=5:w.hsk===hsk; }), m=0;
+  for(var i=0;i<l.length;i++) if(state.srs[l[i].id]&&state.srs[l[i].id].mastered) m++;
+  return { total:l.length, mastered:m, pct:l.length?Math.round(m/l.length*100):0 };
+}
+function isBossUnlocked(hsk){ var st=getHskStats(hsk); return st.total>0 && st.mastered>=st.total; }
+function getDailyQuests(){
+  return [
+    { id:'d_rev', title:'Review 10 Kosakata SRS', cur:state.daily.review, req:10, exp:60, coins:40 },
+    { id:'d_lrn', title:'Pelajari 5 Kata Baru', cur:state.daily.learn, req:5, exp:70, coins:50 },
+    { id:'d_exp', title:'Raih 150 EXP Hari Ini', cur:state.daily.exp, req:150, exp:90, coins:60 }
+  ];
+}
+function getWeeklyQuests(){
+  return [
+    { id:'w_mst', title:'Kuasai 100 Kosakata Minggu Ini', cur:state.weekly.master, req:100, exp:500, coins:300, chest:2 },
+    { id:'w_rev', title:'150 Review SRS Mingguan', cur:state.weekly.review, req:150, exp:350, coins:200, chest:1 },
+    { id:'w_arn', title:'Menangkan 5 Battle Arena/PvP', cur:state.weekly.arena, req:5, exp:250, coins:150, chest:1 }
+  ];
+}
+
+/* === 11. THEME & SHELL UPDATE === */
+function applyTheme(){
+  var dark = !(state && state.settings && state.settings.dark===false);
+  if(dark) document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark');
+  var s=document.querySelectorAll('.icon-sun'), m=document.querySelectorAll('.icon-moon');
+  for(var i=0;i<s.length;i++){ if(dark) s[i].classList.remove('hidden'); else s[i].classList.add('hidden'); }
+  for(var j=0;j<m.length;j++){ if(dark) m[j].classList.add('hidden'); else m[j].classList.remove('hidden'); }
+}
+function updateShell(){
+  if(!state) return;
+  var req = expForLevel(state.level), pct = Math.min(100, Math.round(state.exp/req*100));
+  if(byId('hdr-coins')) byId('hdr-coins').textContent = fmtNum(state.coins);
+  if(byId('sb-lvl')) byId('sb-lvl').textContent = 'Level ' + state.level;
+  if(byId('sb-title')) byId('sb-title').textContent = getTitleForLevel(state.level);
+  if(byId('sb-exp-bar')) byId('sb-exp-bar').style.width = pct + '%';
+  if(byId('sb-coins')) byId('sb-coins').textContent = fmtNum(state.coins) + ' Koin';
+  if(byId('sb-streak')) byId('sb-streak').textContent = state.streak + ' hr';
+  ['hdr-gm-btn','sb-gm-btn'].forEach(function(id){ var e=byId(id); if(e){ if(isGmMode) e.classList.remove('hidden'); else e.classList.add('hidden'); } });
+  var bs = document.querySelectorAll('.nav-btn,.sb-btn');
+  for(var i=0;i<bs.length;i++){ if(bs[i].getAttribute('data-v')===currentTab) bs[i].classList.add('active'); else bs[i].classList.remove('active'); }
+}
+
+/* === 12. BERANDA (No Profile Card Hero) === */
+function renderQuestList(list, kind){
+  var clMap = kind==='daily' ? state.daily.claimed : state.weekly.claimed;
+  return list.map(function(q){
+    var pct = Math.min(100, Math.round(Math.min(q.cur,q.req)/q.req*100));
+    var done = q.cur>=q.req, cl = !!clMap[q.id];
+    var act = cl ? '<span class="badge badge-em">Diklaim</span>' : done ? '<button type="button" class="btn btn-sm btn-cyan" data-act="claim-quest" data-kind="'+kind+'" data-v="'+q.id+'">Klaim</button>' : '<span class="badge">'+q.cur+'/'+q.req+'</span>';
+    return '<div class="sub stack" style="gap:6px;"><div class="between"><div><div class="fw-7 text-xs">'+esc(q.title)+'</div><div class="text-xxs text-gold">+'+q.exp+' EXP • +'+q.coins+' Koin'+(q.chest?' • +'+q.chest+' Chest':'')+'</div></div>'+act+'</div><div class="bar-bg" style="height:6px;"><div class="bar-fill '+(done?'bar-em':'bar-cy')+'" style="width:'+pct+'%"></div></div></div>';
+  }).join('');
+}
+function renderHome(){
+  var req = expForLevel(state.level), expPct = Math.min(100, Math.round(state.exp/req*100));
+  var due = getDueWords().length, mast = 0;
+  for(var k in state.srs) if(state.srs[k]&&state.srs[k].mastered) mast++;
+  var canSpin = state.spinDate!==todayKey() || (state.extraSpins||0)>0;
+  var hskRows = [1,2,3,4,5].map(function(h){
+    var st = getHskStats(h); if(h===5 && st.total===0) return '';
+    return '<div style="margin-bottom:8px;"><div class="between text-xs fw-7" style="margin-bottom:4px;"><span>HSK '+(h===5?'5+':h)+'</span><span class="text-cyan">'+st.mastered+'/'+st.total+' ('+st.pct+'%)</span></div><div class="bar-bg"><div class="bar-fill bar-cy" style="width:'+st.pct+'%"></div></div></div>';
+  }).join('');
+
+  return '<div class="desk-2"><div class="stack">' +
+    '<div class="card stack" style="gap:10px;">' +
+      '<div class="between"><div><div class="text-xs text-muted fw-7">Progres Belajar</div><div class="fw-9 text-em" style="font-size:26px;">Level '+state.level+'</div><div class="text-xs fw-7 text-cyan">'+getTitleForLevel(state.level)+'</div></div><span class="badge">'+fmtNum(state.exp)+' / '+fmtNum(req)+' EXP</span></div>' +
+      '<div class="bar-bg"><div class="bar-fill bar-em" style="width:'+expPct+'%"></div></div>' +
+      '<div class="grid-3">' +
+        '<div class="sub" style="text-align:center;padding:8px;"><div class="fw-9 text-gold">'+state.streak+' hr</div><div class="text-xxs text-muted">Streak</div></div>' +
+        '<div class="sub" style="text-align:center;padding:8px;"><div class="fw-9 text-em">'+mast+'</div><div class="text-xxs text-muted">Dikuasai</div></div>' +
+        '<button type="button" class="sub" data-act="nav" data-v="market" style="text-align:center;padding:8px;"><div class="fw-9 text-gold">'+fmtNum(state.coins)+'</div><div class="text-xxs text-muted">Koin</div></button>' +
+      '</div>' +
+    '</div>' +
+    '<button type="button" class="btn btn-cyan btn-full" data-act="start-srs-due">Mulai Review SRS ('+due+' Jatuh Tempo)</button>' +
+    '<div class="card between"><div><div class="fw-8 text-sm">Daily Free Spin</div><div class="text-xs text-muted">'+(canSpin?'Putaran tersedia!':'Sudah diputar hari ini.')+' • Chest: <b class="text-gold">'+(state.chests||0)+'</b></div></div><div class="row"><button type="button" class="btn btn-sm '+(canSpin?'btn-gold':'btn-ghost')+'" data-act="open-spin">Spin</button><button type="button" class="btn btn-sm btn-ghost" data-act="open-chest-modal">Chest</button></div></div>' +
+    '<div class="card"><div class="fw-8 text-sm" style="margin-bottom:10px;">Progres HSK</div>'+hskRows+'</div>' +
+  '</div><div class="stack">' +
+    '<div class="card stack" style="gap:8px;"><div class="fw-8 text-sm">Daily Quest</div>'+renderQuestList(getDailyQuests(),'daily')+'</div>' +
+    '<div class="card stack" style="gap:8px;"><div class="fw-8 text-sm text-gold">Weekly Quest</div>'+renderQuestList(getWeeklyQuests(),'weekly')+'</div>' +
+    '<div class="grid-2">' +
+      '<button type="button" class="card" data-act="go-prof" data-v="stats" style="text-align:left;"><div class="fw-8 text-sm text-em">Statistik</div><div class="text-xxs text-muted">Grafik 14 hari</div></button>' +
+      '<button type="button" class="card" data-act="go-prof" data-v="calendar" style="text-align:left;"><div class="fw-8 text-sm text-cyan">Kalender</div><div class="text-xxs text-muted">Riwayat belajar</div></button>' +
+      '<button type="button" class="card" data-act="go-prof" data-v="leaderboard" style="text-align:left;"><div class="fw-8 text-sm text-gold">Leaderboard</div><div class="text-xxs text-muted">Peringkat EXP &amp; MMR</div></button>' +
+      '<button type="button" class="card" data-act="go-prof" data-v="notes" style="text-align:left;"><div class="fw-8 text-sm">Catatan Pribadi</div><div class="text-xxs text-muted">Kosakata sendiri</div></button>' +
+    '</div>' +
+  '</div></div>';
+}
+
+/* === 13. BELAJAR (Focused Vocab Hub + Hanzi Writer Stroke Mode) === */
+function getStudyPool(){
+  var all = studyOnlyDue ? getDueWords() : getAllVocab();
+  if(studyHsk>0) all = all.filter(function(w){ return studyHsk===5?w.hsk>=5:w.hsk===studyHsk; });
+  return all;
+}
+function pickStudyWord(){
+  var pool = getStudyPool();
+  if(!pool.length){ studyCur=null; studyOpts=[]; return; }
+  studyCur = pool[Math.floor(Math.random()*pool.length)];
+  studyFlipped = false; strokeCharIdx = 0; strokeCountDone = 0; strokeCountTotal = 0;
+  var dist = shuffle(getAllVocab().filter(function(w){ return w.id!==studyCur.id; })).slice(0,3);
+  studyOpts = shuffle([studyCur].concat(dist));
+  var ex = getExamples(studyCur)[0];
+  if(!ex){ sentState={target:'',tiles:[],picked:[],trans:'Contoh khusus untuk kosakata ini sedang disiapkan.',py:''}; return; }
+  var rawSent = ex[0].replace(/[。？！“”"]/g,'');
+  var chars = rawSent.split('');
+  sentState = { target: rawSent, tiles: shuffle(chars), picked: [], trans:ex[2], py:ex[1] };
+}
+function initMatch(){
+  var pool = shuffle(getStudyPool()).slice(0,6); if(pool.length<4) pool=shuffle(getAllVocab()).slice(0,6);
+  var cards = [];
+  pool.forEach(function(w){ cards.push({k:w.id,side:'hz',txt:w.hz,matched:false}); cards.push({k:w.id,side:'m',txt:w.id_meaning,matched:false}); });
+  matchState = { cards:shuffle(cards), sel:null, pairs:0, total:pool.length };
+}
+function renderStudy(){
+  var due = getDueWords().length;
+  var hsks = [[0,'Semua'],[1,'HSK 1'],[2,'HSK 2'],[3,'HSK 3'],[4,'HSK 4']];
+  if(getHskStats(5).total > 0) hsks.push([5,'HSK 5+']);
+  var sr = state.settings.speechRate || 0.9;
+
+  var headerCard = '<div class="card stack" style="gap:10px;">' +
+    '<div class="between"><div class="fw-9" style="font-size:18px;">Mode Belajar Mandarin</div><button type="button" class="badge" data-act="study-due">' + due + ' Due</button></div>' +
+    '<div class="chip-row">' + hsks.map(function(h){ return '<button type="button" class="chip '+(!studyOnlyDue&&studyHsk===h[0]?'active':'')+'" data-act="study-hsk" data-v="'+h[0]+'">'+h[1]+'</button>'; }).join('') + '</div>' +
+    '<div class="between wrap"><span class="text-xs text-muted fw-7">Kecepatan Suara Global:</span>' +
+    '<div class="row" style="gap:6px;">' + [0.65,0.9,1.1].map(function(r){ return '<button type="button" class="btn btn-sm '+(Math.abs(sr-r)<0.05?'btn-cyan':'btn-ghost')+'" data-act="set-rate" data-v="'+r+'">'+r.toFixed(2)+'x</button>'; }).join('') + '</div></div>' +
+  '</div>';
+
+  if(!studyMode){
+    var modes = [
+      ['flashcard','mp-em','SM-2','Flashcard SRS','Flip 3D + Audio + Auto-Play'],
+      ['match','mp-cy','Audio','Cocokkan Kata','Hanzi ↔ Arti / Pinyin / Suara'],
+      ['stroke','mp-gd','Canvas','Latihan Goresan','Mi Zi Ge + Panduan + Skor'],
+      ['sentence','mp-tl','Tata Bahasa','Contoh & Susun Kalimat','Baca, Dengar & Susun Kata'],
+      ['listen','mp-rs','Listening','Tebak Suara','Dengar Mandarin lalu Tebak'],
+      ['quiz','mp-em','EXP Besar','Kuis Aktif & Review','PG & Ketik Pinyin (+35 EXP)']
+    ];
+    var dictList = getAllVocab().filter(function(w){
+      if(studyHsk>0 && (studyHsk===5?w.hsk<5:w.hsk!==studyHsk)) return false;
+      if(dictSearch){ var q=dictSearch.toLowerCase(); return w.hz.indexOf(q)>=0||w.py.toLowerCase().indexOf(q)>=0||w.id_meaning.toLowerCase().indexOf(q)>=0; }
+      return true;
+    });
+    var dictPages=Math.max(1,Math.ceil(dictList.length/dictPageSize));
+    dictPage=Math.max(1,Math.min(dictPage,dictPages));
+    var dictStart=(dictPage-1)*dictPageSize;
+    var visibleWords=dictList.slice(dictStart,dictStart+dictPageSize);
+    var pageButtons=[];
+    var pageSet={};
+    [1,dictPages,dictPage-1,dictPage,dictPage+1].forEach(function(n){if(n>=1&&n<=dictPages)pageSet[n]=true;});
+    var pageNums=Object.keys(pageSet).map(Number).sort(function(a,b){return a-b;});
+    var lastPage=0;
+    pageNums.forEach(function(n){if(lastPage&&n-lastPage>1)pageButtons.push('<span class="text-xs text-muted">…</span>');pageButtons.push('<button type="button" class="btn btn-sm '+(n===dictPage?'btn-cyan':'btn-ghost')+'" data-act="dict-page" data-v="'+n+'" aria-current="'+(n===dictPage?'page':'false')+'">'+n+'</button>');lastPage=n;});
+    return '<div class="stack">' + headerCard +
+      '<div class="grid-2 desk-study-grid">' + modes.map(function(m){
+        return '<button type="button" class="mode-card" data-act="study-mode" data-v="'+m[0]+'">' +
+          '<span class="mode-pill '+m[1]+'">'+m[2]+'</span>' +
+          '<div class="fw-9 text-sm">'+m[3]+'</div><div class="text-xs text-muted">'+m[4]+'</div></button>';
+      }).join('') + '</div>' +
+      '<div class="card stack" style="gap:10px;min-width:0;overflow:hidden;">' +
+        '<div class="between wrap"><div class="fw-9 text-sm">Kamus HSK ('+dictList.length+' kosakata)</div><button type="button" class="btn btn-sm btn-cyan" data-act="dict-add-modal">+ Tambah HSK 5+</button></div>' +
+        '<input type="text" id="dict-search" placeholder="Cari Hanzi, Pinyin, atau arti..." value="'+esc(dictSearch)+'">' +
+        '<div class="between wrap text-xxs text-muted"><span>Menampilkan '+(dictList.length?dictStart+1:0)+'–'+Math.min(dictStart+dictPageSize,dictList.length)+' dari '+dictList.length+'</span><span>Halaman '+dictPage+' / '+dictPages+'</span></div>' +
+        '<div class="dict-grid">' + visibleWords.map(function(w){
+          return '<div class="sub dict-word"><div class="dict-word-main"><div class="dict-word-top"><span class="zh fw-9" style="font-size:19px;">'+esc(w.hz)+'</span><span class="text-xs text-cyan fw-7">'+esc(w.py)+'</span><span class="badge">H'+w.hsk+'</span></div><div class="text-xxs text-muted dict-word-meaning">'+esc(w.id_meaning)+'</div></div>' +
+          '<div class="dict-word-actions"><button type="button" class="btn btn-sm btn-ghost" aria-label="Dengarkan '+esc(w.hz)+'" data-act="speak-txt" data-v="'+esc(w.hz)+'">🔊</button><button type="button" class="btn btn-sm btn-ghost" aria-label="Latihan goresan '+esc(w.hz)+'" data-act="jump-stroke" data-v="'+w.id+'">笔</button></div></div>';
+        }).join('') + '</div>' +
+        '<div class="dict-pagination"><button type="button" class="btn btn-sm btn-ghost" data-act="dict-page" data-v="'+(dictPage-1)+'" '+(dictPage<=1?'disabled':'')+'>‹</button>'+pageButtons.join('')+'<button type="button" class="btn btn-sm btn-ghost" data-act="dict-page" data-v="'+(dictPage+1)+'" '+(dictPage>=dictPages?'disabled':'')+'>›</button></div>' +
+      '</div></div>';
+  }
+
+  var backBar = '<div class="between"><button type="button" class="btn btn-sm btn-ghost" data-act="study-hub">← Semua Mode</button><span class="badge">HSK '+(studyHsk===0?'Semua':studyHsk===5?'5+':studyHsk)+'</span></div>';
+
+  if(studyMode === 'match'){
+    if(!matchState) initMatch();
+    return '<div class="stack">' + backBar + '<div class="card stack"><div class="between"><span class="fw-8">Cocokkan Kata</span><span class="badge">'+matchState.pairs+'/'+matchState.total+'</span></div>' +
+      '<div class="grid-2 desk-study-grid">' + matchState.cards.map(function(c,i){
+        return '<button type="button" class="btn '+(c.matched?'btn-emerald':matchState.sel===i?'btn-cyan':'btn-ghost')+' '+(c.side==='hz'?'zh':'')+'" '+(c.matched?'disabled':'')+' data-act="match-pick" data-v="'+i+'" style="min-height:54px;font-size:'+(c.side==='hz'?'20px':'12px')+';">'+esc(c.txt)+'</button>';
+      }).join('') + '</div><button type="button" class="btn btn-sm btn-ghost" data-act="match-reset">Acak Ulang</button></div></div>';
+  }
+
+  if(!studyCur) pickStudyWord();
+  if(!studyCur) return '<div class="stack">' + backBar + '<div class="card" style="text-align:center;">Tidak ada kosakata pada filter ini.</div></div>';
+
+  if(studyMode === 'stroke'){
+    var chars = studyCur.hz.split('');
+    var curCh = chars[Math.min(strokeCharIdx, chars.length-1)] || studyCur.hz.charAt(0);
+    var compounds = getAllVocab().filter(function(w){ return w.id!==studyCur.id && w.hz.indexOf(curCh)>=0; }).slice(0,8);
+    var exs = getExamples(studyCur);
+
+    var leftBoard = '<div class="mz-board stack" style="gap:10px;text-align:center;">' +
+      '<div class="between" style="justify-content:center;gap:8px;flex-wrap:wrap;">' +
+        '<span class="text-xs fw-8" style="color:#0f172a;">Kecepatan</span>' +
+        '<div class="mz-seg">' +
+          '<button type="button" class="'+(strokeSpeed===0.5?'active':'')+'" data-act="mz-spd" data-v="0.5">Lambat</button>' +
+          '<button type="button" class="'+(strokeSpeed===1?'active':'')+'" data-act="mz-spd" data-v="1">Ikuti</button>' +
+          '<button type="button" class="'+(strokeSpeed===1.8?'active':'')+'" data-act="mz-spd" data-v="1.8">Lebih cepat</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="row wrap" style="justify-content:center;">' +
+        '<button type="button" class="btn btn-sm" style="background:#fff;border:1px solid #cbd5e1;color:#0f172a;" data-act="speak-cur">🔊 Dengarkan lagi</button>' +
+        '<button type="button" class="btn btn-sm" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;" data-act="mz-toggle-order">Lihat urutan goresan '+(strokeShowOrder?'^':'v')+'</button>' +
+      '</div>' +
+      '<div class="row wrap" style="justify-content:center;gap:6px;">' + chars.map(function(ch, idx){
+        return '<button type="button" class="mz-char-btn zh '+(idx===strokeCharIdx?'active':'')+'" data-act="mz-char" data-v="'+idx+'">'+esc(ch)+'</button>';
+      }).join('') + '</div>' +
+      '<div class="mz-square" id="mz-host"><canvas id="mz-canvas" width="260" height="260"></canvas></div>' +
+      '<div class="text-xs fw-8" id="mz-counter" style="color:#1e293b;">'+(strokeCountTotal>0?(strokeCountDone+' / '+strokeCountTotal+' goresan'):'Siap berlatih goresan')+'</div>' +
+      '<div class="text-xxs" id="mz-status" style="color:#475569;">Memuat data urutan goresan standar…</div>' +
+      '<div class="grid-3">' +
+        '<button type="button" class="btn btn-sm" style="background:#15803d;color:#fff;" data-act="mz-replay">Animasi</button>' +
+        '<button type="button" class="btn btn-sm" style="background:#0891b2;color:#fff;" data-act="mz-quiz">Ikuti</button>' +
+        '<button type="button" class="btn btn-sm" style="background:#e2e8f0;color:#0f172a;" data-act="mz-score">Skor</button>' +
+      '</div>' +
+      '<button type="button" class="btn btn-sm btn-full" style="background:#0f172a;color:#fff;" data-act="study-next">Kata Berikutnya →</button>' +
+    '</div>';
+
+    var rightInfo = '<div class="stack">' +
+      '<div class="card stack" style="gap:8px;">' +
+        '<div class="between"><span class="badge">HSK '+studyCur.hsk+'</span><button type="button" class="btn btn-sm btn-ghost" data-act="bookmark-note" data-v="'+studyCur.id+'">★ Simpan</button></div>' +
+        '<div class="zh fw-9" style="font-size:32px;">'+esc(studyCur.hz)+'</div>' +
+        '<div class="fw-8 text-cyan">'+esc(studyCur.py)+'</div>' +
+        '<div class="text-sm">'+esc(studyCur.id_meaning)+'</div>' +
+      '</div>' +
+      (strokeShowOrder ? '<div class="card stack" style="gap:6px;"><div class="fw-8 text-sm">Panduan Urutan Goresan</div><div class="text-xs text-muted">1. Mulai dari atas ke bawah.<br>2. Dari kiri ke kanan.<br>3. Goresan horizontal sebelum vertikal.<br>4. Tutup kotak terakhir.<br>5. Ikuti arah goresan hijau untuk akurasi maksimal.</div></div>' : '') +
+      '<div class="card stack" style="gap:8px;"><div class="fw-8 text-sm">Contoh Kalimat</div>' + exs.map(function(e){
+        return '<div class="sub between"><div><div class="zh fw-8 text-sm">'+esc(e[0])+'</div><div class="text-xxs text-cyan">'+esc(e[1])+'</div><div class="text-xxs text-muted">'+esc(e[2])+'</div></div><button type="button" class="btn btn-sm btn-ghost" data-act="speak-txt" data-v="'+esc(e[0])+'">🔊</button></div>';
+      }).join('') + '</div>' +
+      '<div class="card stack" style="gap:8px;"><div class="between"><span class="fw-8 text-sm">Gabungan kata yang umum</span><button type="button" class="text-xs fw-8 text-em" data-act="mz-toggle-py">'+(strokeShowPinyin?'Sembunyikan pinyin':'Tampilkan pinyin')+'</button></div>' +
+        (compounds.length ? '<div class="grid-2">' + compounds.map(function(c){
+          return '<div class="sub between"><div style="min-width:0;"><div class="zh fw-8">'+esc(c.hz)+'</div>'+(strokeShowPinyin?'<div class="text-xxs text-cyan">'+esc(c.py)+'</div>':'')+'<div class="text-xxs text-muted">'+esc(c.id_meaning)+'</div></div><button type="button" class="btn btn-sm btn-ghost" data-act="speak-txt" data-v="'+esc(c.hz)+'">🔊</button></div>';
+        }).join('') + '</div>' : '<div class="text-xs text-muted">Tidak ada gabungan kata lain yang tercatat.</div>') +
+      '</div></div>';
+
+    return '<div class="stack">' + backBar + '<div class="desk-stroke-split">' + leftBoard + rightInfo + '</div></div>';
+  }
+
+  if(studyMode === 'flashcard'){
+    var ex = getExamples(studyCur);
+    return '<div class="stack">' + backBar + '<div class="card stack" style="text-align:center;max-width:540px;margin:0 auto;width:100%;">' +
+      '<div class="between"><span class="badge">HSK '+studyCur.hsk+'</span><button type="button" class="btn btn-sm btn-ghost" data-act="speak-cur">🔊 Putar</button></div>' +
+      '<div class="zh" style="font-size:58px;font-weight:900;margin:10px 0;">'+esc(studyCur.hz)+'</div>' +
+      (studyFlipped ?
+        '<div class="sub stack" style="gap:6px;"><div class="fw-8 text-cyan" style="font-size:20px;">'+esc(studyCur.py)+'</div><div class="fw-8">'+esc(studyCur.id_meaning)+'</div>' +
+        (ex.length?ex.map(function(e){ return '<div class="text-xs text-muted" style="border-top:1px solid var(--border);padding-top:6px;"><span class="zh fw-7" style="color:var(--text);">'+esc(e[0])+'</span><div class="text-xxs text-cyan">'+esc(e[1])+'</div> — '+esc(e[2])+'</div>'; }).join(''):'<div class="text-xs text-muted">Contoh khusus sedang disiapkan.</div>') +
+        '</div>' +
+        '<div class="grid-4"><button type="button" class="btn btn-sm btn-rose" data-act="srs-rate" data-v="1">Lagi</button><button type="button" class="btn btn-sm btn-gold" data-act="srs-rate" data-v="3">Sulit</button><button type="button" class="btn btn-sm btn-cyan" data-act="srs-rate" data-v="4">Baik</button><button type="button" class="btn btn-sm btn-emerald" data-act="srs-rate" data-v="5">Mudah</button></div>'
+        : '<button type="button" class="btn btn-cyan btn-full" data-act="fc-flip">Tampilkan Arti &amp; Pinyin</button>') +
+    '</div></div>';
+  }
+  if(studyMode === 'quiz' || studyMode === 'listen'){
+    return '<div class="stack">' + backBar + '<div class="card stack" style="text-align:center;max-width:540px;margin:0 auto;width:100%;">' +
+      '<div class="between"><span class="badge">HSK '+studyCur.hsk+'</span><button type="button" class="btn btn-sm btn-cyan" data-act="speak-cur">🔊 Putar</button></div>' +
+      (studyMode==='listen' ? '<div class="fw-8 text-muted" style="padding:18px 0;">Dengarkan audio Mandarin lalu pilih arti yang benar</div>' : '<div class="zh" style="font-size:52px;font-weight:900;">'+esc(studyCur.hz)+'</div><div class="text-sm text-cyan">'+esc(studyCur.py)+'</div>') +
+      '<div class="stack" style="gap:8px;">' + studyOpts.map(function(o){ return '<button type="button" class="btn btn-ghost" data-act="quiz-ans" data-v="'+o.id+'">'+esc(o.id_meaning)+'</button>'; }).join('') + '</div></div></div>';
+  }
+  // sentence
+  if(!sentState) pickStudyWord();
+  if(!sentState.target) return '<div class="stack">'+backBar+'<div class="card stack" style="text-align:center;"><span class="badge">Susun Kalimat</span><div class="zh" style="font-size:34px;">'+esc(studyCur.hz)+'</div><div class="fw-8">'+esc(studyCur.py)+'</div><div>'+esc(studyCur.id_meaning)+'</div><div class="text-xs text-muted">Contoh kalimat khusus untuk kosakata ini sedang disiapkan. Tidak akan ditampilkan contoh generik yang berisiko salah.</div><button class="btn btn-cyan" data-act="study-next">Kosakata berikutnya</button></div></div>';
+  return '<div class="stack">' + backBar + '<div class="card stack" style="text-align:center;max-width:560px;margin:0 auto;width:100%;">' +
+    '<div class="between"><span class="badge">Susun Kalimat</span><button type="button" class="btn btn-sm btn-ghost" data-act="speak-sent">🔊 Dengar</button></div>' +
+    '<div class="text-sm text-muted">Arti: <b>'+esc(sentState.trans)+'</b></div>' +
+    '<div class="sub zh" style="min-height:48px;font-size:22px;font-weight:800;">'+esc(sentState.picked.join(''))+'</div>' +
+    '<div class="row wrap" style="justify-content:center;">' + sentState.tiles.map(function(t,i){ return '<button type="button" class="btn btn-sm btn-ghost zh" style="font-size:18px;" data-act="sent-pick" data-v="'+i+'">'+esc(t)+'</button>'; }).join('') + '</div>' +
+    '<div class="grid-2"><button type="button" class="btn btn-sm btn-ghost" data-act="sent-reset">Reset</button><button type="button" class="btn btn-sm btn-cyan" data-act="sent-check">Periksa</button></div></div></div>';
+}
+
+function initStrokeBoard(){
+  var host = byId('mz-host'); if(!host || !studyCur) return;
+  var chars = studyCur.hz.split('');
+  var ch = chars[Math.min(strokeCharIdx, chars.length-1)] || studyCur.hz.charAt(0);
+  var stEl = byId('mz-status');
+  var ctEl = byId('mz-counter');
+  hwWriter = null;
+  loadHanziWriter(function(ok){
+    var h2 = byId('mz-host'); if(!h2) return;
+    if(ok && window.HanziWriter){
+      h2.innerHTML = '';
+      try{
+        hwWriter = window.HanziWriter.create(h2, ch, {
+          width:256, height:256, padding:14,
+          strokeAnimationSpeed: strokeSpeed,
+          delayBetweenStrokes: 180,
+          showOutline: true,
+          strokeColor: '#123524',
+          radicalColor: '#15803d',
+          outlineColor: '#e2e8f0',
+          drawingColor: '#15803d',
+          drawingWidth: 16
+        });
+        if(stEl) stEl.textContent = 'Data urutan goresan standar: Hanzi Writer';
+        if(ctEl) ctEl.textContent = 'Mode ' + (strokeMode==='quiz'?'Latihan Interaktif':'Animasi Standar');
+        if(strokeMode === 'quiz'){
+          hwWriter.quiz({
+            onCorrectStroke: function(d){
+              strokeCountDone = d.strokeNum + 1;
+              strokeCountTotal = d.strokeNum + d.strokesRemaining + 1;
+              var c2 = byId('mz-counter'); if(c2) c2.textContent = strokeCountDone + ' / ' + strokeCountTotal + ' goresan';
+            },
+            onComplete: function(){
+              AudioEngine.sfxCorrect(); gainReward(25, 15, 'stroke');
+              toast('Sempurna! Semua goresan benar! +25 EXP','ok');
+            }
+          });
+        } else {
+          hwWriter.animateCharacter();
+        }
+        return;
+      }catch(e){}
+    }
+    // Offline Canvas Mi Zi Ge fallback
+    h2.innerHTML = '<canvas id="mz-canvas" width="260" height="260"></canvas>';
+    if(stEl) stEl.textContent = 'Mode kanvas offline aktif';
+    var cv = byId('mz-canvas'); if(!cv) return;
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0,0,260,260);
+    ctx.fillStyle = 'rgba(148,163,184,0.28)';
+    ctx.font = 'bold 165px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(ch, 130, 136);
+    mzHasStroke=false; mzPoints=0;
+    function pos(ev){ var r=cv.getBoundingClientRect(), p=ev.touches?ev.touches[0]:ev; return {x:(p.clientX-r.left)*(260/r.width), y:(p.clientY-r.top)*(260/r.height)}; }
+    function st(ev){ ev.preventDefault(); mzDrawing=true; var p=pos(ev); ctx.strokeStyle='#15803d'; ctx.lineWidth=10; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p.x,p.y); }
+    function mv(ev){ if(!mzDrawing) return; ev.preventDefault(); var p=pos(ev); ctx.lineTo(p.x,p.y); ctx.stroke(); mzHasStroke=true; mzPoints++; }
+    function en(){ mzDrawing=false; }
+    cv.onmousedown=st; cv.onmousemove=mv; cv.onmouseup=en; cv.onmouseleave=en;
+    cv.ontouchstart=st; cv.ontouchmove=mv; cv.ontouchend=en;
+  });
+}
+
+/* === 14. TANTANGAN (Quest, HSK Exam, Boss Battle, Arena, PvP Battle) === */
+function countBattleItems(){
+  var ks=['potion_hp_s','potion_hp_m','potion_hp_full','boss_potion','jade_shield','hint_scroll','exp_boost','coin_magnet','weaken_mist','frost_seal','ember_bomb'];
+  var t=0; for(var i=0;i<ks.length;i++) t+=(state.inventory[ks[i]]||0); return t;
+}
+function nextBossQ(){
+  var s=bossSession; if(!s) return;
+  s.cur = s.pool[Math.floor(Math.random()*s.pool.length)];
+  var d = shuffle(getAllVocab().filter(function(w){return w.id!==s.cur.id;})).slice(0,3);
+  s.opts = shuffle([s.cur].concat(d)); s.eliminated={};
+}
+function openBossBag(filter){
+  if(!bossSession) return;
+  filter = filter||'all';
+  var tabs=[['all','Semua'],['heal','Potion HP'],['buff','Buff'],['debuff','Debuff']];
+  var list=SHOP_ITEMS.filter(function(it){ return (it.cat==='heal'||it.cat==='buff'||it.cat==='debuff') && (filter==='all'||it.cat===filter); });
+  openModal('<div class="stack"><div class="between"><h3 style="margin:0;">Tas Pertarungan</h3><button type="button" class="btn btn-sm btn-ghost" data-act="close-modal">Tutup</button></div>' +
+    '<div class="chip-row">'+tabs.map(function(t){return '<button type="button" class="chip '+(filter===t[0]?'active':'')+'" data-act="boss-bag" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>' +
+    '<div class="stack" style="gap:8px;">'+list.map(function(it){
+      var q=state.inventory[it.id]||0;
+      return '<div class="sub between"><div><div class="fw-8 text-xs">'+esc(it.name)+' <span class="badge">'+q+'x</span></div><div class="text-xxs text-muted">'+esc(it.desc)+'</div></div><button type="button" class="btn btn-sm '+(q>0?'btn-cyan':'btn-ghost')+'" '+(q<=0?'disabled':'')+' data-act="boss-use-item" data-v="'+it.id+'">Pakai</button></div>';
+    }).join('')+'</div></div>');
+}
+function renderChallenge(){
+  var tabs=[['quest','Quest'],['hsk','Ujian HSK'],['boss','Boss Battle'],['arena','Arena'],['pvp','PvP Battle']];
+  var nav = '<div class="chip-row">' + tabs.map(function(t){ return '<button type="button" class="chip '+(challengeSub===t[0]?'active':'')+'" data-act="ch-sub" data-v="'+t[0]+'">'+t[1]+'</button>'; }).join('') + '</div>';
+  var body = '';
+
+  if(challengeSub === 'quest'){
+    body = '<div class="desk-2"><div class="card stack"><div class="fw-9">Daily Quests</div>'+renderQuestList(getDailyQuests(),'daily')+'</div><div class="card stack"><div class="fw-9 text-gold">Weekly Quests</div>'+renderQuestList(getWeeklyQuests(),'weekly')+'</div></div>';
+  }
+  else if(challengeSub === 'hsk'){
+    if(hskExam){
+      var e=hskExam;
+      if(e.idx>=e.total){
+        var pct=Math.round(e.score/e.total*100);
+        return '<div class="stack">'+nav+'<div class="card stack" style="text-align:center;"><div class="fw-9 text-gold" style="font-size:26px;">Selesai! '+pct+'%</div><div class="text-sm">Benar '+e.score+' dari '+e.total+' soal HSK '+e.hsk+'</div><button type="button" class="btn btn-cyan" data-act="hsk-exit">Kembali</button></div></div>';
+      }
+      var cur=e.qs[e.idx];
+      return '<div class="stack">'+nav+'<div class="card stack" style="text-align:center;max-width:560px;margin:0 auto;width:100%;"><div class="between"><span class="badge">HSK '+e.hsk+'</span><span class="badge">'+(e.idx+1)+'/'+e.total+'</span></div><div class="zh" style="font-size:48px;font-weight:900;">'+esc(cur.q.hz)+'</div><div class="stack" style="gap:8px;">'+cur.opts.map(function(o){return '<button type="button" class="btn btn-ghost" data-act="hsk-ans" data-v="'+o.id+'">'+esc(o.id_meaning)+'</button>';}).join('')+'</div></div></div>';
+    }
+    var hs=[1,2,3,4]; if(getHskStats(5).total>0) hs.push(5);
+    body = '<div class="grid-2 desk-study-grid">' + hs.map(function(h){
+      var best = state.hskBest[h]||0;
+      return '<div class="card stack"><div class="between"><span class="fw-9">Tantangan HSK '+(h===5?'5+':h)+'</span><span class="badge badge-gd">Best '+best+'%</span></div><div class="text-xs text-muted">10 soal campuran • +180 EXP &amp; +100 Koin</div><button type="button" class="btn btn-sm btn-cyan" data-act="hsk-start" data-v="'+h+'">Mulai Ujian</button></div>';
+    }).join('') + '</div>';
+  }
+  else if(challengeSub === 'boss'){
+    if(bossSession){
+      var s=bossSession;
+      if(s.hp<=0) return '<div class="stack">'+nav+'<div class="card stack" style="text-align:center;"><div class="fw-9 text-gold" style="font-size:28px;">MENANG!</div><div>'+esc(s.boss.name)+' dikalahkan! +'+s.boss.exp+' EXP, +'+s.boss.coins+' Koin, +1 Chest</div><button type="button" class="btn btn-cyan" data-act="boss-close">Kembali</button></div></div>';
+      if(s.myHp<=0) return '<div class="stack">'+nav+'<div class="card stack" style="text-align:center;"><div class="fw-9 text-rose" style="font-size:28px;">KALAH</div><div>Siapkan Potion HP di Market!</div><button type="button" class="btn btn-cyan" data-act="boss-close">Kembali</button></div></div>';
+      var bP=Math.max(0,Math.round(s.hp/s.boss.hp*100)), pP=Math.max(0,Math.round(s.myHp)), pC=pP>60?'#22c55e':pP>30?'#f59e0b':'#ef4444';
+      return '<div class="stack">'+nav+'<div class="between wrap"><button type="button" class="btn btn-sm btn-ghost" data-act="boss-close">← Kembali</button><div class="row"><button type="button" class="btn btn-sm '+(state.settings.sfx!==false?'btn-cyan':'btn-ghost')+'" data-act="toggle-sfx">'+(state.settings.sfx!==false?'🔊':'🔇')+'</button><button type="button" class="btn btn-sm btn-gold" data-act="boss-bag" data-v="all">Tas ('+countBattleItems()+')</button>'+(isGmMode?'<button type="button" class="btn btn-sm btn-ghost" data-act="boss-cheat">Win</button>':'')+'</div></div>' +
+        (s.banner?'<div class="boss-banner '+s.banner.type+'">'+s.banner.text+'</div>':'') +
+        '<div class="card stack '+(s.shakeP?'dmg-flash shake-hit':'')+'" style="gap:12px;">' +
+          '<div class="hp-pos '+(s.shakeB?'shake-hit':'')+'">'+(s.popB?'<div class="dmg-pop '+(s.popBT||'boss')+'">'+s.popB+'</div>':'')+'<div class="between"><span class="fw-9">'+esc(s.boss.name)+'</span><span class="text-rose fw-8">'+s.hp+'/'+s.boss.hp+' HP</span></div><div class="bar-bg"><div class="bar-fill bar-rs" style="width:'+bP+'%"></div></div></div>' +
+          '<div class="hp-pos">'+(s.popP?'<div class="dmg-pop '+(s.popPT||'player')+'">'+s.popP+'</div>':'')+'<div class="between text-xs fw-8"><span>HP Kamu: '+s.myHp+'/100</span><span class="badge">Combo '+s.combo+'x</span></div><div class="bar-bg '+(pP<=30?'hp-critical':'')+'"><div class="bar-fill" style="width:'+pP+'%;background:'+pC+';"></div></div></div>' +
+        '</div>' +
+        '<div class="card stack" style="text-align:center;max-width:560px;margin:0 auto;width:100%;"><div class="zh" style="font-size:48px;font-weight:900;">'+esc(s.cur.hz)+'</div><div class="stack" style="gap:8px;">'+s.opts.map(function(o){ var dis=(s.locked||(s.eliminated&&s.eliminated[o.id]))?' disabled':''; return '<button type="button" class="btn btn-ghost" data-act="boss-ans" data-v="'+o.id+'"'+dis+'>'+esc(o.id_meaning)+'</button>'; }).join('')+'</div></div></div>';
+    }
+    body = '<div class="grid-2 desk-study-grid">' + BOSSES.map(function(b){
+      var st=getHskStats(b.hsk), un=isBossUnlocked(b.hsk), win=!!state.bossDefeated[b.hsk];
+      return '<div class="card stack"><div class="between"><div><div class="fw-9 text-sm">'+esc(b.name)+'</div><div class="text-xxs text-muted">HSK '+b.hsk+' • HP '+b.hp+'</div></div>'+(win?'<span class="badge badge-em">Menang</span>':un?'<button type="button" class="btn btn-sm btn-rose" data-act="boss-start" data-v="'+b.hsk+'">Lawan</button>':'<span class="badge">Kunci</span>')+'</div><div class="bar-bg" style="height:6px;"><div class="bar-fill bar-cy" style="width:'+st.pct+'%"></div></div><div class="text-xxs text-muted">Mastery: '+st.mastered+'/'+st.total+'</div></div>';
+    }).join('') + '</div>';
+  }
+  else if(challengeSub === 'arena'){
+    if(arenaSession){
+      var a=arenaSession;
+      if(a.round>=5) return '<div class="stack">'+nav+'<div class="card stack" style="text-align:center;"><div class="fw-9 '+(a.myScore>=a.aiScore?'text-em':'text-rose')+'" style="font-size:26px;">'+(a.myScore>=a.aiScore?'MENANG ARENA!':'KALAH ARENA')+'</div><div>Skor '+a.myScore+' — '+a.aiScore+' '+esc(a.rival)+'</div><button type="button" class="btn btn-cyan" data-act="arena-close">Selesai</button></div></div>';
+      return '<div class="stack">'+nav+'<div class="card between"><span class="fw-8 text-em">Kamu: '+a.myScore+'</span><span class="badge">Ronde '+(a.round+1)+'/5</span><span class="fw-8 text-rose">'+esc(a.rival)+': '+a.aiScore+'</span></div><div class="card stack" style="text-align:center;max-width:560px;margin:0 auto;width:100%;"><div class="zh" style="font-size:44px;font-weight:900;">'+esc(a.cur.hz)+'</div>'+a.opts.map(function(o){return '<button type="button" class="btn btn-ghost" data-act="arena-ans" data-v="'+o.id+'">'+esc(o.id_meaning)+'</button>';}).join('')+'</div></div>';
+    }
+    body = '<div class="card stack" style="text-align:center;max-width:520px;margin:0 auto;"><div class="fw-9">Arena Battle 1v1 (5 Ronde)</div><div class="text-xs text-muted">Menang untuk +120 EXP, +80 Koin &amp; progres Weekly Quest.</div><button type="button" class="btn btn-cyan" data-act="arena-start">Mulai Duel</button></div>';
+  }
+  else {
+    // PvP BATTLE (Quick ELO, Local 2-Player, Ghost Code)
+    var subPills = '<div class="row wrap"><button type="button" class="chip '+(pvpSub==='quick'?'active':'')+'" data-act="pvp-sub" data-v="quick">Quick Match (ELO)</button><button type="button" class="chip '+(pvpSub==='local'?'active':'')+'" data-act="pvp-sub" data-v="local">Duel Lokal 2 Pemain</button><button type="button" class="chip '+(pvpSub==='ghost'?'active':'')+'" data-act="pvp-sub" data-v="ghost">Kode Tantangan</button></div>';
+    if(pvpSession && pvpSession.mode === 'quick'){
+      var ps=pvpSession;
+      if(ps.round>=6) return '<div class="stack">'+nav+subPills+'<div class="card stack" style="text-align:center;"><div class="fw-9 '+(ps.s1>=ps.s2?'text-em':'text-rose')+'" style="font-size:26px;">'+(ps.s1>=ps.s2?'VICTORY! +25 MMR':'DEFEAT -12 MMR')+'</div><div>'+ps.s1+' — '+ps.s2+' vs '+esc(ps.opp)+'</div><button type="button" class="btn btn-cyan" data-act="pvp-exit">Selesai</button></div></div>';
+      return '<div class="stack">'+nav+subPills+'<div class="card between"><span class="fw-8 text-em">Kamu: '+ps.s1+'</span><span class="badge">Ronde '+(ps.round+1)+'/6</span><span class="fw-8 text-rose">'+esc(ps.opp)+': '+ps.s2+'</span></div><div class="card stack" style="text-align:center;max-width:560px;margin:0 auto;width:100%;"><div class="zh" style="font-size:44px;font-weight:900;">'+esc(ps.cur.hz)+'</div>'+ps.opts.map(function(o){return '<button type="button" class="btn btn-ghost" data-act="pvp-q-ans" data-v="'+o.id+'">'+esc(o.id_meaning)+'</button>';}).join('')+'</div></div>';
+    }
+    if(pvpSession && pvpSession.mode === 'local'){
+      var lp=pvpSession;
+      if(lp.round>=6) return '<div class="stack">'+nav+subPills+'<div class="card stack" style="text-align:center;"><div class="fw-9 text-gold" style="font-size:26px;">'+(lp.s1>lp.s2?'Pemain 1 Menang!':lp.s2>lp.s1?'Pemain 2 Menang!':'Seri!')+'</div><div>P1: '+lp.s1+' • P2: '+lp.s2+'</div><button type="button" class="btn btn-cyan" data-act="pvp-exit">Selesai</button></div></div>';
+      return '<div class="stack">'+nav+subPills+'<div class="card between"><span class="fw-8 text-cyan">P1: '+lp.s1+'</span><span class="badge">Ronde '+(lp.round+1)+'/6</span><span class="fw-8 text-gold">P2: '+lp.s2+'</span></div><div class="desk-pvp-split">' +
+        '<div class="card stack" style="text-align:center;border-color:var(--cyan);"><div class="fw-9 text-cyan">Pemain 1</div><div class="zh" style="font-size:36px;font-weight:900;">'+esc(lp.cur.hz)+'</div>'+lp.opts.map(function(o){return '<button type="button" class="btn btn-sm btn-ghost" data-act="pvp-l-ans" data-p="1" data-v="'+o.id+'">'+esc(o.id_meaning)+'</button>';}).join('')+'</div>' +
+        '<div class="card stack" style="text-align:center;border-color:var(--gold);"><div class="fw-9 text-gold">Pemain 2</div><div class="zh" style="font-size:36px;font-weight:900;">'+esc(lp.cur.hz)+'</div>'+lp.opts.map(function(o){return '<button type="button" class="btn btn-sm btn-ghost" data-act="pvp-l-ans" data-p="2" data-v="'+o.id+'">'+esc(o.id_meaning)+'</button>';}).join('')+'</div>' +
+      '</div></div>';
+    }
+    var pvpBody = '';
+    if(pvpSub==='quick') pvpBody = '<div class="card stack" style="text-align:center;max-width:520px;margin:0 auto;"><div class="fw-9">Quick Match ELO</div><div class="text-sm">Rating MMR Kamu: <b class="text-cyan">'+state.pvpMmr+'</b> (W:'+state.pvpWins+' / L:'+state.pvpLosses+')</div><button type="button" class="btn btn-rose" data-act="pvp-start-q">Cari Lawan &amp; Duel</button></div>';
+    else if(pvpSub==='local') pvpBody = '<div class="card stack" style="text-align:center;max-width:520px;margin:0 auto;"><div class="fw-9">Duel Lokal 2 Pemain</div><div class="text-xs text-muted">Split-screen di Desktop PC, side-by-side 1 perangkat!</div><button type="button" class="btn btn-cyan" data-act="pvp-start-l">Mulai Duel 2 Pemain</button></div>';
+    else pvpBody = '<div class="card stack" style="max-width:540px;margin:0 auto;"><div class="fw-9">Kode Tantangan (Ghost PvP)</div><div class="text-xs text-muted">Bagikan kodemu atau tempel kode teman untuk duel kecepatan &amp; skor.</div><button type="button" class="btn btn-sm btn-gold" data-act="pvp-gen-code">Buat Kode Tantangan Saya</button><textarea id="pvp-code-box" rows="2" placeholder="Tempel kode tantangan di sini..."></textarea><button type="button" class="btn btn-sm btn-cyan" data-act="pvp-play-code">Lawan Kode</button></div>';
+    body = '<div class="stack">' + subPills + pvpBody + '</div>';
+  }
+  return '<div class="stack">' + nav + body + '</div>';
+}
+
+/* === 15. MARKET (ALL ITEMS WITH INLINE SVG/CSS IMAGES) === */
+function renderMarket(){
+  var cats=[['all','Semua'],['frame','Bingkai'],['card','Kartu Nama'],['stamp','Stempel'],['item','Potion & Buff']];
+  var list=[];
+  if(marketCat==='all'||marketCat==='frame') FRAMES.forEach(function(x){list.push({t:'frame',id:x.id,name:x.name,rarity:x.rarity,price:x.price,desc:'Bingkai foto profil.'});});
+  if(marketCat==='all'||marketCat==='card') NAMECARDS.forEach(function(x){list.push({t:'card',id:x.id,name:x.name,rarity:x.rarity,price:x.price,desc:'Background kartu profil.'});});
+  if(marketCat==='all'||marketCat==='stamp') STAMPS.forEach(function(x){list.push({t:'stamp',id:x.id,name:x.name,rarity:x.rarity,price:x.price,desc:'Stempel profil '+x.symbol});});
+  if(marketCat==='all'||marketCat==='item') SHOP_ITEMS.forEach(function(x){list.push({t:'item',id:x.id,name:x.name,rarity:x.rarity,price:x.price,desc:x.desc});});
+  list.sort(function(a,b){ return marketSort==='price-desc'?b.price-a.price:a.price-b.price; });
+
+  return '<div class="stack">' +
+    '<div class="between wrap"><div class="fw-9" style="font-size:20px;">Market RPG</div><span class="badge badge-gd">Koin: '+fmtNum(state.coins)+'</span></div>' +
+    '<div class="between wrap"><div class="chip-row">'+cats.map(function(c){return '<button type="button" class="chip '+(marketCat===c[0]?'active':'')+'" data-act="mkt-cat" data-v="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>' +
+    '<button type="button" class="chip" data-act="mkt-sort">Urut: '+(marketSort==='price-asc'?'Termurah':'Termahal')+'</button></div>' +
+    '<div class="grid-2 desk-market-grid">' + list.map(function(it){
+      var owned = (it.t==='frame'&&state.ownedFrames.indexOf(it.id)>=0)||(it.t==='card'&&state.ownedCards.indexOf(it.id)>=0)||(it.t==='stamp'&&state.ownedStamps.indexOf(it.id)>=0);
+      var qty = it.t==='item'?(state.inventory[it.id]||0):0;
+      var act = it.t==='item' ? '<button type="button" class="btn btn-sm btn-gold btn-full" data-act="buy-item" data-t="item" data-v="'+it.id+'">Beli • '+fmtNum(it.price)+'</button>' :
+        owned ? '<button type="button" class="btn btn-sm btn-emerald btn-full" data-act="equip-cos" data-t="'+it.t+'" data-v="'+it.id+'">Pakai</button>' :
+        '<div class="grid-2" style="gap:4px;"><button type="button" class="btn btn-sm btn-ghost" data-act="preview-cos" data-t="'+it.t+'" data-v="'+it.id+'">Lihat</button><button type="button" class="btn btn-sm btn-gold" data-act="buy-item" data-t="'+it.t+'" data-v="'+it.id+'">'+fmtNum(it.price)+'</button></div>';
+      return '<div class="mkt-card rarity-'+it.rarity+'">' + renderItemThumb(it) +
+        '<div class="between" style="gap:4px;"><span class="fw-8 text-xs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(it.name)+'</span>'+(qty>0?'<span class="badge">x'+qty+'</span>':'')+'</div>' +
+        '<div class="between">'+rarityBadge(it.rarity)+'</div>' +
+        '<div class="text-xxs text-muted" style="flex:1;">'+esc(it.desc)+'</div><div class="text-xxs text-muted">Sumber: '+(owned?'Sudah dimiliki':(it.rarity==='mythic'?'Market / hadiah khusus':'Market'))+'</div>' + act + '</div>';
+    }).join('') + '</div></div>';
+}
+
+/* === 16. PROFIL (Hero Namecard + Stats + Calendar + Leaderboard + Notes) === */
+function renderProfile(){
+  var req=expForLevel(state.level), expPct=Math.min(100,Math.round(state.exp/req*100));
+  var stamp=getStampSymbol(state.activeStamp);
+  var av = state.avatarData ? '<img src="'+state.avatarData+'" alt="Avatar">' : '<span>汉</span>';
+  var hero = '<div class="profile-hero '+state.activeCard+' stack" style="gap:12px;">' +
+    '<div class="row" style="gap:12px;align-items:flex-start;">' +
+      '<label class="av-frame '+state.activeFrame+'" style="cursor:pointer;"><div class="av-inner">'+av+'</div><input type="file" id="avatar-file-in" accept="image/*" class="hidden"></label>' +
+      '<div style="min-width:0;flex:1;"><div class="row wrap"><span class="fw-9" style="font-size:18px;">'+esc(state.name)+'</span>'+(stamp?'<span class="badge badge-gd">'+stamp+'</span>':'')+'</div>' +
+      '<div class="fw-9 text-em" style="font-size:24px;">Level '+state.level+'</div><div class="text-xs">'+getTitleForLevel(state.level)+' • MMR '+state.pvpMmr+'</div></div>' +
+    '</div>' +
+    '<div class="text-xs" style="opacity:.9;">'+esc(state.bio)+'</div>' +
+    '<div><div class="between text-xs fw-8" style="margin-bottom:4px;"><span>EXP</span><span>'+fmtNum(state.exp)+' / '+fmtNum(req)+'</span></div><div class="bar-bg" style="background:rgba(0,0,0,.35);"><div class="bar-fill bar-em" style="width:'+expPct+'%"></div></div></div>' +
+    '<div class="grid-2"><div style="background:rgba(0,0,0,.28);border-radius:12px;padding:10px;"><div class="fw-9 text-gold">'+fmtNum(state.coins)+'</div><div class="text-xxs">Gold Coins</div></div><div style="background:rgba(0,0,0,.28);border-radius:12px;padding:10px;"><div class="fw-9">🔥 '+state.streak+' Days</div><div class="text-xxs">Login Streak</div></div></div>' +
+    '<button type="button" class="btn btn-sm btn-ghost" style="background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.25);color:#fff;" data-act="prof-edit">Edit Nama &amp; Bio</button>' +
+  '</div>';
+
+  var tabs=[['menu','Koleksi'],['bag','Tas Item'],['stats','Statistik'],['calendar','Kalender'],['leaderboard','Leaderboard'],['notes','Catatan']];
+  var bar='<div class="chip-row">'+tabs.map(function(t){return '<button type="button" class="chip '+(profileSub===t[0]?'active':'')+'" data-act="prof-sub" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+  var body='';
+  if(profileSub==='menu'){
+    body='<div class="stack">' +
+      '<div class="card"><div class="fw-8 text-sm" style="margin-bottom:8px;">Bingkai Dimiliki</div><div class="grid-3">'+FRAMES.filter(function(f){return state.ownedFrames.indexOf(f.id)>=0;}).map(function(f){
+        var act=state.activeFrame===f.id; return '<div class="sub" style="text-align:center;"><div class="av-frame '+f.id+'" style="width:46px;height:46px;min-width:46px;margin:0 auto 6px;"><div class="av-inner" style="font-size:18px;">汉</div></div><button type="button" class="btn btn-sm '+(act?'btn-emerald':'btn-cyan')+' btn-full" data-act="equip-cos" data-t="frame" data-v="'+f.id+'">'+(act?'Aktif':'Pakai')+'</button></div>';
+      }).join('')+'</div></div>' +
+      '<div class="card"><div class="fw-8 text-sm" style="margin-bottom:8px;">Kartu Nama Dimiliki</div><div class="stack" style="gap:6px;">'+NAMECARDS.filter(function(c){return state.ownedCards.indexOf(c.id)>=0;}).map(function(c){
+        var act=state.activeCard===c.id; return '<div class="profile-hero '+c.id+' between" style="padding:10px 12px;"><span class="fw-8 text-xs">'+esc(c.name)+'</span><button type="button" class="btn btn-sm '+(act?'btn-emerald':'btn-cyan')+'" data-act="equip-cos" data-t="card" data-v="'+c.id+'">'+(act?'Aktif':'Pakai')+'</button></div>';
+      }).join('')+'</div></div></div>';
+  } else if(profileSub==='bag'){
+    var bagItems=[];
+    FRAMES.forEach(function(x){bagItems.push({t:'frame',id:x.id,name:x.name,rarity:x.rarity,desc:'Bingkai profil',owned:state.ownedFrames.indexOf(x.id)>=0,active:state.activeFrame===x.id});});
+    NAMECARDS.forEach(function(x){bagItems.push({t:'card',id:x.id,name:x.name,rarity:x.rarity,desc:'Kartu nama profil',owned:state.ownedCards.indexOf(x.id)>=0,active:state.activeCard===x.id});});
+    STAMPS.forEach(function(x){bagItems.push({t:'stamp',id:x.id,name:x.name,rarity:x.rarity,desc:'Stempel profil',owned:state.ownedStamps.indexOf(x.id)>=0,active:state.activeStamp===x.id});});
+    SHOP_ITEMS.forEach(function(x){var q=state.inventory[x.id]||0;bagItems.push({t:'item',id:x.id,name:x.name,rarity:x.rarity,desc:x.desc,owned:q>0,qty:q});});
+    bagItems=bagItems.filter(function(x){return (bagFilter==='all'||x.t===bagFilter)&&(bagRarity==='all'||x.rarity===bagRarity);});
+    body='<div class="stack"><div class="chip-row">'+[['all','Semua'],['frame','Bingkai'],['card','Kartu'],['stamp','Stempel'],['item','Item']].map(function(x){return '<button class="chip '+(bagFilter===x[0]?'active':'')+'" data-act="bag-filter" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div class="chip-row">'+[['all','Semua rarity'],['common','Common'],['rare','Rare'],['epic','Epic'],['legendary','Legendary'],['mythic','Mythic']].map(function(x){return '<button class="chip '+(bagRarity===x[0]?'active':'')+'" data-act="bag-rarity" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div class="grid-2">'+bagItems.map(function(it){
+      var action=it.owned?(it.t==='item'?((it.id==='potion_hp_s'||it.id==='potion_hp_m'||it.id==='potion_hp_full'||it.id==='boss_potion'||it.id==='jade_shield'||it.id==='hint_scroll'||it.id==='weaken_mist'||it.id==='frost_seal'||it.id==='ember_bomb')?'<span class="badge">Item Battle</span>':'<button class="btn btn-sm btn-cyan" data-act="bag-use" data-v="'+it.id+'">Pakai</button>'):'<button class="btn btn-sm '+(it.active?'btn-emerald':'btn-cyan')+'" data-act="equip-cos" data-t="'+it.t+'" data-v="'+it.id+'">'+(it.active?'Aktif':'Pakai')+'</button>'):'<span class="badge">🔒 Belum dimiliki</span>';
+      return '<div class="card stack rarity-'+it.rarity+'" style="gap:6px;"><div class="between"><b class="text-xs">'+esc(it.name)+'</b><span class="badge">'+(it.owned?(it.t==='item'?it.qty+'x':'Dimiliki'):'Terkunci')+'</span></div><div class="text-xxs text-muted">'+esc(it.desc)+'</div><div class="between">'+rarityBadge(it.rarity)+action+'</div></div>';
+    }).join('')+'</div></div>';
+  } else if(profileSub==='stats'){
+    var days=[],maxE=10;
+    for(var i=13;i>=0;i--){ var d=new Date(); d.setDate(d.getDate()-i); var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); var v=state.dailyLog[k]||0; if(v>maxE) maxE=v; days.push({d:d.getDate(),v:v}); }
+    var bars=days.map(function(x,i){ var h=Math.max(4,Math.round(x.v/maxE*84)); return '<rect x="'+(i*24+4)+'" y="'+(96-h)+'" width="16" height="'+h+'" rx="4" fill="#06b6d4"/><text x="'+(i*24+12)+'" y="110" font-size="8" fill="#94a3b8" text-anchor="middle">'+x.d+'</text>'; }).join('');
+    var acc=(state.correctTotal+state.wrongTotal)?Math.round(state.correctTotal/(state.correctTotal+state.wrongTotal)*100):0;
+    body='<div class="stack"><div class="grid-3"><div class="card" style="text-align:center;"><div class="fw-9 text-cyan">'+state.reviewsTotal+'</div><div class="text-xxs text-muted">Review</div></div><div class="card" style="text-align:center;"><div class="fw-9 text-em">'+acc+'%</div><div class="text-xxs text-muted">Akurasi</div></div><div class="card" style="text-align:center;"><div class="fw-9 text-gold">'+state.pvpWins+'/'+state.pvpLosses+'</div><div class="text-xxs text-muted">PvP W/L</div></div></div><div class="card"><div class="fw-8 text-sm" style="margin-bottom:8px;">Aktivitas EXP 14 Hari</div><svg viewBox="0 0 340 118" style="width:100%;height:auto;">'+bars+'</svg></div></div>';
+  } else if(profileSub==='calendar'){
+    var y=calCursor.getFullYear(), m=calCursor.getMonth(), f=new Date(y,m,1).getDay(), dim=new Date(y,m+1,0).getDate(), cells='';
+    for(var i=0;i<f;i++) cells+='<div></div>';
+    for(var d=1;d<=dim;d++){ var k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); cells+='<button type="button" class="cal-day '+((state.dailyLog[k]||0)>0?'active':'')+' '+(k===todayKey()?'today':'')+'" data-act="cal-pick" data-v="'+k+'">'+d+'</button>'; }
+    body='<div class="card stack"><div class="between"><button type="button" class="btn btn-sm btn-ghost" data-act="cal-nav" data-v="-1">←</button><span class="fw-8">'+y+' / '+(m+1)+'</span><button type="button" class="btn btn-sm btn-ghost" data-act="cal-nav" data-v="1">→</button></div><div class="cal-grid">'+cells+'</div><div class="sub text-xs">Tanggal <b>'+calSelected+'</b>: <b class="text-cyan">'+(state.dailyLog[calSelected]||0)+' EXP</b></div></div>';
+  } else if(profileSub==='leaderboard'){
+    var rows=RIVALS.concat([{name:state.name+' (Kamu)',exp:state.totalExp,level:state.level,mmr:state.pvpMmr,me:true}]);
+    rows.sort(function(a,b){return b.exp-a.exp;});
+    body='<div class="stack" style="gap:8px;">'+rows.map(function(r,i){ return '<div class="card between" style="'+(r.me?'border-color:var(--cyan);':'')+'"><div class="row"><span class="fw-9 text-cyan" style="width:26px;">#'+(i+1)+'</span><div><div class="fw-8 text-sm">'+esc(r.name)+'</div><div class="text-xxs text-muted">Lv.'+r.level+' • MMR '+r.mmr+'</div></div></div><span class="badge badge-gd">'+fmtNum(r.exp)+' EXP</span></div>'; }).join('')+'</div>';
+  } else {
+    body='<div class="stack"><div class="card stack" style="gap:8px;"><input id="note-hz" placeholder="Hanzi (contoh: 加油)"><input id="note-py" placeholder="Pinyin"><input id="note-m" placeholder="Arti / Catatan"><button type="button" class="btn btn-sm btn-cyan" data-act="note-add">Simpan Catatan</button></div>'+
+      state.notes.map(function(n,i){ return '<div class="card between"><div><div class="zh fw-8">'+esc(n.hz)+' <span class="text-xs text-cyan">'+esc(n.py)+'</span></div><div class="text-xs text-muted">'+esc(n.m)+'</div></div><button type="button" class="btn btn-sm btn-rose" data-act="note-del" data-v="'+i+'">Hapus</button></div>'; }).join('')+'</div>';
+  }
+  return '<div class="desk-prof-split"><div>'+hero+'</div><div class="stack">'+bar+body+'</div></div>';
+}
+
+/* === 17. HIDDEN GM MODE === */
+function openGmLoginModal(){
+  var rem=Math.ceil((gmLockUntil-Date.now())/1000), dis=rem>0?'disabled':'';
+  openModal('<div class="stack"><div class="between"><h3 style="margin:0;">Verifikasi Akses</h3><button type="button" class="btn btn-sm btn-ghost" data-act="close-modal">Tutup</button></div><input id="gm-pin-in" type="password" inputmode="numeric" placeholder="Masukkan PIN" '+dis+'><div id="gm-pin-err" class="text-xs text-rose '+(rem>0?'':'hidden')+'">'+(rem>0?'Terkunci '+rem+' detik.':'')+'</div><button type="button" class="btn btn-cyan" id="gm-pin-go" '+dis+'>Masuk</button></div>');
+  var go=byId('gm-pin-go');
+  if(go) go.addEventListener('click',function(){
+    var v=(byId('gm-pin-in').value||'').trim();
+    var target=(state&&state.settings&&state.settings.customGmPinHash)?state.settings.customGmPinHash:DEFAULT_GM_PIN_HASH;
+    if(v.length>=4 && hashStr(v)===target){ gmFails=0; closeModal(); isGmMode=true; var raw=safeStorage.get('hanziquest_gm_state'); state=raw?normalizeState(JSON.parse(raw)):makeFreshState('Game Master'); saveState(); byId('login-screen').classList.add('hidden'); byId('app-shell').classList.remove('hidden'); applyTheme(); render(); toast('Mode Game Master Aktif','ok'); }
+    else { gmFails++; if(gmFails>=3){gmLockUntil=Date.now()+30000;gmFails=0;openGmLoginModal();} else {var er=byId('gm-pin-err'); if(er){er.textContent='PIN salah ('+gmFails+'/3).';er.classList.remove('hidden');}} }
+  });
+}
+function openGmPanel(){
+  var tabs=[['char','Karakter'],['hsk','HSK & Boss'],['srs','SRS'],['quest','Quest & PvP'],['market','Market'],['sys','Sistem']], body='';
+  if(gmTab==='char') body='<div class="grid-2"><button type="button" class="btn btn-sm btn-gold" data-act="gm-coins" data-v="2000">+2000 Koin</button><button type="button" class="btn btn-sm btn-emerald" data-act="gm-exp" data-v="500">+500 EXP</button><button type="button" class="btn btn-sm btn-cyan" data-act="gm-lvl" data-v="15">Set Lv.15</button><button type="button" class="btn btn-sm btn-cyan" data-act="gm-lvl" data-v="55">Set Lv.55</button></div>';
+  else if(gmTab==='hsk') body='<div class="stack" style="gap:6px;">'+[1,2,3,4,5].map(function(h){return '<div class="between sub"><span class="text-xs fw-8">HSK '+h+'</span><div class="row"><button type="button" class="btn btn-sm btn-emerald" data-act="gm-hsk" data-h="'+h+'" data-v="1">100%</button><button type="button" class="btn btn-sm btn-rose" data-act="gm-hsk" data-h="'+h+'" data-v="0">0%</button></div></div>';}).join('')+'<button type="button" class="btn btn-sm btn-cyan" data-act="gm-add-hsk5">Tambah Contoh HSK 5</button></div>';
+  else if(gmTab==='srs') body='<button type="button" class="btn btn-sm btn-cyan" data-act="gm-srs-due">Jatuh Tempokan Semua Kata</button>';
+  else if(gmTab==='quest') body='<div class="stack" style="gap:8px;"><button type="button" class="btn btn-sm btn-emerald" data-act="gm-q-done">Selesaikan Semua Quest</button><button type="button" class="btn btn-sm btn-gold" data-act="gm-spin-reset">Reset Daily Spin</button><button type="button" class="btn btn-sm btn-gold" data-act="gm-chests">+5 Lucky Chest</button></div>';
+  else if(gmTab==='market') body='<div class="stack" style="gap:8px;"><button type="button" class="btn btn-sm btn-emerald" data-act="gm-all-cos">Buka Semua Bingkai, Kartu &amp; Stempel</button><button type="button" class="btn btn-sm btn-cyan" data-act="gm-all-items">+5x Semua Potion &amp; Item Battle</button></div>';
+  else body='<div class="stack" style="gap:8px;"><input id="gm-new-pin" type="password" inputmode="numeric" placeholder="PIN Baru"><button type="button" class="btn btn-sm btn-cyan" data-act="gm-set-pin">Ubah PIN</button><button type="button" class="btn btn-sm btn-ghost" data-act="gm-reset-pin">Reset PIN Default</button><button type="button" class="btn btn-sm btn-rose" data-act="gm-reset-all">Reset Sandbox GM</button></div>';
+  openModal('<div class="stack"><div class="between"><h3 style="margin:0;">Panel Game Master</h3><button type="button" class="btn btn-sm btn-ghost" data-act="close-modal">Tutup</button></div><div class="chip-row">'+tabs.map(function(t){return '<button type="button" class="chip '+(gmTab===t[0]?'active':'')+'" data-act="gm-tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>'+body+'</div>');
+}
+
+/* === 18. SPIN & CHEST MODALS === */
+function openSpinModal(){
+  var can=state.spinDate!==todayKey()||(state.extraSpins||0)>0, sl=360/SPIN_PRIZES.length;
+  var paths=SPIN_PRIZES.map(function(p,i){
+    var a1=(i*sl-90)*Math.PI/180, a2=((i+1)*sl-90)*Math.PI/180, ma=((i+0.5)*sl-90)*Math.PI/180;
+    return '<path d="M100,100 L'+(100+96*Math.cos(a1))+','+(100+96*Math.sin(a1))+' A96,96 0 0,1 '+(100+96*Math.cos(a2))+','+(100+96*Math.sin(a2))+' Z" fill="'+p.col+'" stroke="#0f172a" stroke-width="2"/><text x="'+(100+62*Math.cos(ma))+'" y="'+(100+62*Math.sin(ma))+'" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" dominant-baseline="middle">'+p.label+'</text>';
+  }).join('');
+  openModal('<div class="stack" style="text-align:center;"><div class="between"><h3 style="margin:0;">Daily Free Spin</h3><button type="button" class="btn btn-sm btn-ghost" data-act="close-modal">Tutup</button></div><div class="wheel-wrap"><div class="wheel-pin"></div><svg id="spin-wheel" class="wheel-svg" viewBox="0 0 200 200" style="transform:rotate('+spinAngle+'deg);">'+paths+'<circle cx="100" cy="100" r="14" fill="#f59e0b"/></svg></div><button type="button" class="btn btn-gold" '+(can?'':'disabled')+' data-act="do-spin">'+(can?'Putar Sekarang!':'Sudah Diputar')+'</button></div>');
+}
+
+/* === WORLD MAP, DUNGEON & NPC PRACTICE === */
+var worldSub='map', dungeonRound=null, npcWord=null, npcShowPinyin=true, bagFilter='all', bagRarity='all';
+function renderWorld(){
+  var places=[
+    {id:'village',name:'Desa Linghua',icon:'🏮',desc:'Tempat awal para petualang belajar aksara.',need:1,hsk:1},
+    {id:'bamboo',name:'Hutan Bambu',icon:'🎋',desc:'Uji kosakata dasar di antara rumpun bambu.',need:3,hsk:1},
+    {id:'jade',name:'Kuil Giok',icon:'🏯',desc:'Tantangan kosakata tingkat menengah.',need:6,hsk:2},
+    {id:'dragon',name:'Puncak Naga',icon:'🐉',desc:'Wilayah sulit untuk petualang berpengalaman.',need:10,hsk:3}
+  ];
+  var unlockedCount=places.filter(function(p){return state.worldUnlocked.indexOf(p.id)>=0||state.level>=p.need;}).length;
+  var html='<div class="stack"><div class="between wrap"><div><div class="fw-9 text-em" style="font-size:24px;">Dunia Linghua</div><div class="text-xs text-muted">Jelajahi wilayah, temui NPC, dan taklukkan dungeon kosakata.</div></div><span class="badge badge-gd">'+unlockedCount+'/4 Wilayah</span></div>';
+  html+='<div class="chip-row"><button class="chip '+(worldSub==='map'?'active':'')+'" data-act="world-sub" data-v="map">Peta Dunia</button><button class="chip '+(worldSub==='dungeon'?'active':'')+'" data-act="world-sub" data-v="dungeon">Dungeon</button><button class="chip '+(worldSub==='npc'?'active':'')+'" data-act="world-sub" data-v="npc">NPC</button></div>';
+  if(worldSub==='map'){
+    html+='<div class="grid-2">'+places.map(function(p){var unlocked=state.worldUnlocked.indexOf(p.id)>=0 || state.level>=p.need;return '<div class="card stack"><div class="between"><span style="font-size:32px;">'+p.icon+'</span><span class="badge '+(unlocked?'badge-em':'')+'">'+(unlocked?'Terbuka':'Level '+p.need)+'</span></div><div class="fw-9">'+p.name+'</div><div class="text-xs text-muted">'+p.desc+'</div><button class="btn btn-sm '+(unlocked?'btn-cyan':'btn-ghost')+'" '+(unlocked?'':'disabled')+' data-act="world-enter" data-v="'+p.id+'">Masuk Wilayah</button></div>';}).join('')+'</div><div class="text-xs text-muted">Wilayah baru terbuka otomatis saat levelmu mencapai syaratnya.</div>';
+  } else if(worldSub==='dungeon'){
+    if(!dungeonRound){html+='<div class="card stack" style="text-align:center;"><div style="font-size:42px;">🗝️</div><div class="fw-9" style="font-size:20px;">Ruang Ujian Hanzi</div><div class="text-sm text-muted">Jawab 5 pertanyaan kosakata. Setiap jawaban benar memberi EXP.</div><div class="text-xs">Dungeon berhasil: '+state.dungeonWins+' kali</div><button class="btn btn-cyan" data-act="dungeon-start">Mulai Dungeon</button></div>';}
+    else {var q=dungeonRound.cur;html+='<div class="card stack" style="text-align:center;"><div class="between"><b>Ronde '+(dungeonRound.round+1)+'/5</b><span class="badge">Skor '+dungeonRound.score+'</span></div><div class="zh" style="font-size:48px;">'+esc(q.hz)+'</div><div class="text-xs text-muted">Apa arti kata ini?</div>'+dungeonRound.opts.map(function(o){return '<button class="btn btn-ghost" data-act="dungeon-answer" data-v="'+o.id+'">'+esc(o.id_meaning)+'</button>';}).join('')+'</div>';}
+  } else {
+    html+='<div class="card stack" style="text-align:center;"><div style="font-size:40px;">🧙</div><div class="fw-9">Mei, Penjaga Desa</div><div class="text-xs text-muted">“Salam, petualang! Mari kita latih satu kata Mandarin.”</div>';
+    if(!npcWord) npcWord=getAllVocab()[Math.floor(Math.random()*getAllVocab().length)];
+    html+='<div class="sub"><div class="zh" style="font-size:42px;">'+esc(npcWord.hz)+'</div>'+(npcShowPinyin?'<div class="fw-8 text-cyan">'+esc(npcWord.py||'')+'</div>':'')+'<div class="text-sm">'+esc(npcWord.id_meaning)+'</div></div><div class="row wrap" style="justify-content:center;"><button class="btn btn-sm btn-ghost" data-act="npc-pinyin">'+(npcShowPinyin?'Sembunyikan Pinyin':'Tampilkan Pinyin')+'</button><button class="btn btn-cyan" data-act="npc-next">Pelajari kata lain</button></div><div class="text-xxs text-muted">Interaksi NPC: '+state.npcTalks+'</div></div>';
+  }
+  return html+'</div>';
+}
+function startDungeon(){var pool=shuffle(getAllVocab());if(pool.length<4){toast('Kosakata belum cukup untuk dungeon.','warn');return;}var q=pool[0];dungeonRound={round:0,score:0,pool:pool,cur:q,opts:shuffle([q].concat(pool.slice(1,4)))};}
+function grantUniqueReward(kind, hsk){
+  var pool=kind==='boss'? (hsk>=5?['fr-aurora','nc-dragon']:hsk>=4?['fr-starlight','nc-lotus']:['fr-thunder','nc-midnight']) : ['nc-astral'];
+  for(var i=0;i<pool.length;i++){var id=pool[i], isF=id.indexOf('fr-')===0, isOwned=(isF?state.ownedFrames:state.ownedCards).indexOf(id)>=0; if(!isOwned){(isF?state.ownedFrames:state.ownedCards).push(id);toast('Hadiah eksklusif diperoleh: '+(isF?FRAMES:NAMECARDS).filter(function(x){return x.id===id;})[0].name,'ok');return id;}}
+  return null;
+}
+function grantUniqueReward(kind,hsk){var ids=kind==='boss'?(hsk>=5?['fr-aurora','nc-dragon']:hsk>=4?['fr-starlight','nc-lotus']:['fr-thunder','nc-midnight']):['nc-astral'];for(var i=0;i<ids.length;i++){var id=ids[i],f=id.indexOf('fr-')===0,a=f?state.ownedFrames:state.ownedCards;if(a.indexOf(id)<0){a.push(id);var ob=(f?FRAMES:NAMECARDS).filter(function(x){return x.id===id;})[0];toast('Hadiah eksklusif: '+ob.name,'ok');saveState();return id;}}return null;}
+function nextDungeon(){dungeonRound.round++;if(dungeonRound.round>=5){if(dungeonRound.score>=3){state.dungeonWins++;gainReward(120,80,'dungeon');grantUniqueReward('quest',1);toast('Dungeon berhasil ditaklukkan!','ok');}else toast('Dungeon selesai. Coba lagi untuk menang!','warn');dungeonRound=null;saveState();return;}var q=dungeonRound.pool[dungeonRound.round%dungeonRound.pool.length];dungeonRound.cur=q;dungeonRound.opts=shuffle([q].concat(shuffle(dungeonRound.pool.filter(function(w){return w.id!==q.id;})).slice(0,3)));}
+
+/* === 19. MAIN RENDER & STARTUP === */
+function render(){
+  try{
+    updateShell();
+    var m=byId('app-main'); if(!m) return;
+    if(currentTab==='home') m.innerHTML=renderHome();
+    else if(currentTab==='study') m.innerHTML=renderStudy();
+    else if(currentTab==='challenge') m.innerHTML=renderChallenge();
+    else if(currentTab==='market') m.innerHTML=renderMarket();
+    else if(currentTab==='profile') m.innerHTML=renderProfile();
+    else if(currentTab==='world') m.innerHTML=renderWorld();
+    if(currentTab==='study' && studyMode==='stroke') initStrokeBoard();
+    var av=byId('avatar-file-in'); if(av) av.onchange=function(ev){ var f=ev.target.files&&ev.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(e){ var im=new Image(); im.onload=function(){ var cv=document.createElement('canvas'); cv.width=160; cv.height=160; var ctx=cv.getContext('2d'), sz=Math.min(im.width,im.height); ctx.drawImage(im,(im.width-sz)/2,(im.height-sz)/2,sz,sz,0,0,160,160); state.avatarData=cv.toDataURL('image/jpeg',0.8); saveState(); render(); }; im.src=e.target.result; }; rd.readAsDataURL(f); };
+    var ds=byId('dict-search'); if(ds) ds.oninput=function(){ dictSearch=this.value; dictPage=1; var pos=this.selectionStart; render(); var nd=byId('dict-search'); if(nd){nd.focus();try{nd.setSelectionRange(pos,pos);}catch(e){}} };
+  }catch(e){
+    var m2=byId('app-main'); if(m2) m2.innerHTML='<div class="card"><div class="fw-9 text-rose">Error Render</div><div class="text-xs">'+esc(e.message)+'</div></div>';
+  }
+}
+
+/* === 20. EVENT DELEGATION === */
+document.addEventListener('click', function(ev){
+  var el = ev.target.closest ? ev.target.closest('[data-act]') : null; if(!el) return;
+  var act=el.getAttribute('data-act'), v=el.getAttribute('data-v'), t=el.getAttribute('data-t');
+  try{
+    if(act==='logo-tap'){ el.classList.add('pulse'); setTimeout(function(){el.classList.remove('pulse');},140); gmTapCount++; clearTimeout(gmTapTimer); gmTapTimer=setTimeout(function(){gmTapCount=0;},4000); if(gmTapCount>=5){gmTapCount=0;openGmLoginModal();} }
+    else if(act==='toggle-theme'){ if(!state) state=makeFreshState(); state.settings.dark=!(state.settings.dark!==false); applyTheme(); saveState(); }
+    else if(act==='toggle-sfx'){ state.settings.sfx=!(state.settings.sfx!==false); saveState(); render(); }
+    else if(act==='auth-tab'){ authTab=v; byId('auth-tab-in').className='seg-tab'+(v==='in'?' active':''); byId('auth-tab-up').className='seg-tab'+(v==='up'?' active':''); if(v==='up') byId('auth-confirm-wrap').classList.remove('hidden'); else byId('auth-confirm-wrap').classList.add('hidden'); byId('auth-submit-btn').textContent=v==='up'?'Daftar Akun':'Masuk ke HanziQuest'; byId('auth-err').classList.add('hidden'); }
+    else if(act==='toggle-pw'){ var pw=byId('auth-pass'); pw.type=pw.type==='password'?'text':'password'; }
+    else if(act==='auth-submit'){
+      var em=(byId('auth-email').value||'').trim().toLowerCase(), p1=byId('auth-pass').value||'', p2=byId('auth-pass2').value||'', er=byId('auth-err');
+      if(!em||em.indexOf('@')<1){er.textContent='Email tidak valid.';er.classList.remove('hidden');return;}
+      if(p1.length<6){er.textContent='Kata sandi minimal 6 karakter.';er.classList.remove('hidden');return;}
+      var pk='hq_auth_'+hashStr(em);
+      if(authTab==='up'){ if(p1!==p2){er.textContent='Konfirmasi tidak sama.';er.classList.remove('hidden');return;} if(safeStorage.get(pk)){er.textContent='Email ini sudah terdaftar. Silakan masuk.';er.classList.remove('hidden');return;} safeStorage.set(pk,hashStr(p1)); currentEmail=em; isGmMode=false; state=makeFreshState(em.split('@')[0]); saveState(); }
+      else { var sp=safeStorage.get(pk); if(!sp){er.textContent='Akun belum terdaftar. Pilih Daftar Akun terlebih dahulu.';er.classList.remove('hidden');return;} if(sp!==hashStr(p1)){er.textContent='Kata sandi salah.';er.classList.remove('hidden');return;} currentEmail=em; isGmMode=false; var raw=safeStorage.get('hanziquest_user_'+hashStr(em)); state=raw?normalizeState(JSON.parse(raw)):makeFreshState(em.split('@')[0]); saveState(); }
+      byId('login-screen').classList.add('hidden'); byId('app-shell').classList.remove('hidden'); applyTheme(); render();
+    }
+    else if(act==='logout'){ isGmMode=false; state=null; bossSession=null; arenaSession=null; pvpSession=null; byId('app-shell').classList.add('hidden'); byId('login-screen').classList.remove('hidden'); closeModal(); }
+    else if(act==='close-modal'){ closeModal(); }
+    else if(act==='nav'){ currentTab=v; if(v==='study') studyMode=''; render(); window.scrollTo(0,0); }
+    else if(act==='go-prof'){ currentTab='profile'; profileSub=v; render(); window.scrollTo(0,0); }
+    else if(act==='world-sub'){ worldSub=v; if(v==='dungeon') dungeonRound=null; if(v==='npc') npcWord=getAllVocab()[Math.floor(Math.random()*getAllVocab().length)]; render(); }
+    else if(act==='world-enter'){ worldSub='dungeon'; dungeonRound=null; render(); toast('Selamat datang di wilayah baru!','ok'); }
+    else if(act==='dungeon-start'){ startDungeon(); render(); }
+    else if(act==='dungeon-answer'){ if(dungeonRound){if(v===dungeonRound.cur.id){dungeonRound.score++;AudioEngine.sfxCorrect();}else AudioEngine.sfxWrong();nextDungeon();saveState();render();} }
+    else if(act==='npc-next'){ npcWord=getAllVocab()[Math.floor(Math.random()*getAllVocab().length)];state.npcTalks++;saveState();render(); }
+    else if(act==='npc-pinyin'){ npcShowPinyin=!npcShowPinyin;render(); }
+    else if(act==='start-srs-due'){ currentTab='study'; studyOnlyDue=true; studyMode='flashcard'; pickStudyWord(); render(); }
+    else if(act==='open-spin'){ openSpinModal(); }
+    else if(act==='do-spin'){
+      if(spinning) return; spinning=true;
+      if(state.spinDate!==todayKey()) state.spinDate=todayKey(); else if((state.extraSpins||0)>0) state.extraSpins--; else {spinning=false;return;}
+      var pi=Math.floor(Math.random()*SPIN_PRIZES.length); spinAngle+=1440+(360-pi*(360/SPIN_PRIZES.length)-22.5);
+      var wh=byId('spin-wheel'); if(wh) wh.style.transform='rotate('+spinAngle+'deg)';
+      setTimeout(function(){ spinning=false; var pr=SPIN_PRIZES[pi]; gainReward(20,pr.coins,'spin'); toast('Selamat! +'+pr.coins+' Koin!','ok'); closeModal(); render(); },4100);
+    }
+    else if(act==='open-chest-modal'){
+      if((state.chests||0)<=0){ toast('Tidak punya Lucky Chest!','warn'); return; }
+      state.chests--; var rc=100+Math.floor(Math.random()*200); state.inventory.potion_hp_s=(state.inventory.potion_hp_s||0)+1; gainReward(60,rc,'chest');
+      openModal('<div class="stack" style="text-align:center;"><div class="fw-9 text-gold" style="font-size:24px;">Hadiah Peti!</div><div>+'+rc+' Koin • +60 EXP • +1 Ramuan HP Kecil</div><button type="button" class="btn btn-cyan" data-act="close-modal">Tutup</button></div>'); render();
+    }
+    else if(act==='claim-quest'){
+      var knd=el.getAttribute('data-kind'), q=(knd==='daily'?getDailyQuests():getWeeklyQuests()).filter(function(x){return x.id===v;})[0];
+      if(q&&q.cur>=q.req){ if(knd==='daily') state.daily.claimed[v]=true; else state.weekly.claimed[v]=true; if(q.chest) state.chests+=q.chest; gainReward(q.exp,q.coins,'q'); toast('Quest diklaim!','ok'); render(); }
+    }
+    else if(act==='study-mode'){ studyMode=v; if(v==='match') initMatch(); else pickStudyWord(); render(); }
+    else if(act==='study-hub'){ studyMode=''; render(); }
+    else if(act==='study-hsk'){ studyHsk=Number(v); studyOnlyDue=false; dictPage=1; render(); }
+    else if(act==='dict-page'){ dictPage=Math.max(1,Number(v)||1); render(); var dc=byId('dict-search'); if(dc){dc.focus();} }
+    else if(act==='study-due'){ studyOnlyDue=!studyOnlyDue; render(); }
+    else if(act==='set-rate'){ state.settings.speechRate=Number(v); saveState(); render(); }
+    else if(act==='study-next'){ pickStudyWord(); render(); }
+    else if(act==='fc-flip'){ studyFlipped=true; AudioEngine.speak(studyCur.hz); render(); }
+    else if(act==='speak-cur'){ if(studyCur) AudioEngine.speak(studyCur.hz); }
+    else if(act==='speak-sent'){ if(sentState) AudioEngine.speak(sentState.target); }
+    else if(act==='speak-txt'){ AudioEngine.speak(v); }
+    else if(act==='jump-stroke'){ var w=getAllVocab().filter(function(x){return x.id===v;})[0]; if(w){ studyCur=w; strokeCharIdx=0; studyMode='stroke'; render(); } }
+    else if(act==='mz-spd'){ strokeSpeed=Number(v); render(); }
+    else if(act==='mz-char'){ strokeCharIdx=Number(v); render(); }
+    else if(act==='mz-toggle-order'){ strokeShowOrder=!strokeShowOrder; render(); }
+    else if(act==='mz-toggle-py'){ strokeShowPinyin=!strokeShowPinyin; render(); }
+    else if(act==='mz-replay'){ strokeMode='animate'; if(hwWriter) hwWriter.animateCharacter(); else initStrokeBoard(); }
+    else if(act==='mz-quiz'){ strokeMode='quiz'; initStrokeBoard(); }
+    else if(act==='mz-score'){ if(hwWriter){ toast('Goresan aktif tervalidasi Hanzi Writer!','ok'); } else if(mzHasStroke){ var sc=Math.min(98,70+Math.min(28,Math.round(mzPoints/2))); gainReward(20,12,'stroke'); toast('Akurasi goresan '+sc+'%! +20 EXP','ok'); } else toast('Tulis karakter dulu di papan!','warn'); }
+    else if(act==='srs-rate'){ var qv=Number(v); applySrs(studyCur.id,qv); gainReward(qv>=4?20:10,qv>=4?10:4,'srs'); pickStudyWord(); render(); }
+    else if(act==='quiz-ans'){ if(v===studyCur.id){AudioEngine.sfxCorrect();applySrs(studyCur.id,4);gainReward(35,16,'quiz');toast('Benar! +35 EXP','ok');}else{AudioEngine.sfxWrong();applySrs(studyCur.id,1);toast('Salah! '+studyCur.id_meaning,'err');} pickStudyWord(); render(); }
+    else if(act==='match-pick'){
+      var idx=Number(v), c=matchState.cards[idx];
+      if(matchState.sel===null){matchState.sel=idx;render();}else if(matchState.sel===idx){matchState.sel=null;render();}
+      else{ var c1=matchState.cards[matchState.sel]; if(c1.k===c.k&&c1.side!==c.side){c1.matched=true;c.matched=true;matchState.pairs++;AudioEngine.sfxCorrect();if(matchState.pairs===matchState.total){gainReward(40,25,'m');toast('Selesai! +40 EXP','ok');}}else AudioEngine.sfxWrong(); matchState.sel=null; render(); }
+    }
+    else if(act==='match-reset'){ initMatch(); render(); }
+    else if(act==='sent-pick'){ sentState.picked.push(sentState.tiles[Number(v)]); render(); }
+    else if(act==='sent-reset'){ sentState.picked=[]; render(); }
+    else if(act==='sent-check'){ if(sentState.picked.join('')===sentState.target){AudioEngine.sfxCorrect();applySrs(studyCur.id,5);gainReward(30,15,'sent');toast('Tepat! +30 EXP','ok');pickStudyWord();}else{AudioEngine.sfxWrong();toast('Belum tepat!','err');} render(); }
+    else if(act==='dict-add-modal'){ openModal('<div class="stack"><div class="between"><h3 style="margin:0;">Tambah HSK 5+</h3><button type="button" class="btn btn-sm btn-ghost" data-act="close-modal">Tutup</button></div><input id="nw-hz" placeholder="Hanzi"><input id="nw-py" placeholder="Pinyin"><input id="nw-m" placeholder="Arti"><input id="nw-h" type="number" value="5"><button type="button" class="btn btn-cyan" data-act="dict-add-save">Simpan</button></div>'); }
+    else if(act==='dict-add-save'){ var hz=(byId('nw-hz').value||'').trim(), py=(byId('nw-py').value||'').trim(), mm=(byId('nw-m').value||'').trim(), hh=Number(byId('nw-h').value)||5; if(hz&&mm){state.customVocab.push({id:'c_'+Date.now(),hz:hz,py:py,id_meaning:mm,hsk:hh});saveState();closeModal();render();toast('Ditambahkan!','ok');} }
+    else if(act==='bookmark-note'){ var wd=getAllVocab().filter(function(w){return w.id===v;})[0]; if(wd){state.notes.unshift({hz:wd.hz,py:wd.py,m:wd.id_meaning});saveState();toast('Disimpan ke Catatan!','ok');} }
+    else if(act==='ch-sub'){ challengeSub=v; render(); }
+    else if(act==='hsk-start'){ var h=Number(v), pl=shuffle(getAllVocab().filter(function(w){return h===5?w.hsk>=5:w.hsk===h;})).slice(0,10); hskExam={hsk:h,idx:0,total:pl.length,score:0,qs:pl.map(function(q){return {q:q,opts:shuffle([q].concat(shuffle(getAllVocab().filter(function(x){return x.id!==q.id;})).slice(0,3)))};})}; render(); }
+    else if(act==='hsk-ans'){ var cur=hskExam.qs[hskExam.idx]; if(v===cur.q.id){hskExam.score++;AudioEngine.sfxCorrect();}else AudioEngine.sfxWrong(); hskExam.idx++; if(hskExam.idx>=hskExam.total){ var pct=Math.round(hskExam.score/hskExam.total*100); if(pct>(state.hskBest[hskExam.hsk]||0)) state.hskBest[hskExam.hsk]=pct; gainReward(180,100,'hsk'); } render(); }
+    else if(act==='hsk-exit'){ hskExam=null; render(); }
+    else if(act==='boss-start'){ var bh=Number(v), b=BOSSES.filter(function(x){return x.hsk===bh;})[0], bp=getAllVocab().filter(function(w){return bh===5?w.hsk>=5:w.hsk===bh;}); bossSession={boss:b,hp:b.hp,myHp:100,combo:0,pool:bp,atk:0,shields:0,weaken:0,frost:0,eliminated:{},locked:false,banner:null,popB:'',popP:'',shakeB:false,shakeP:false}; AudioEngine.ensureCtx(); nextBossQ(); render(); }
+    else if(act==='boss-close'){ bossSession=null; render(); }
+    else if(act==='boss-cheat'){ if(isGmMode&&bossSession){bossSession.hp=0;state.bossDefeated[bossSession.boss.hsk]=true;state.chests++;gainReward(bossSession.boss.exp,bossSession.boss.coins,'b');grantUniqueReward('boss',bossSession.boss.hsk);AudioEngine.sfxVictory();render();} }
+    else if(act==='boss-bag'){ openBossBag(v||'all'); }
+    else if(act==='boss-use-item'){
+      if(!bossSession||(state.inventory[v]||0)<=0) return;
+      if(v==='potion_hp_s'||v==='potion_hp_m'||v==='potion_hp_full'){
+        if(bossSession.myHp>=100){toast('HP penuh!','warn');return;}
+        var hl=v==='potion_hp_s'?30:v==='potion_hp_m'?65:100, b4=bossSession.myHp; bossSession.myHp=Math.min(100,b4+hl);
+        state.inventory[v]--; bossSession.popP='+'+(bossSession.myHp-b4)+' HP'; bossSession.popPT='heal'; AudioEngine.sfxHeal();
+      } else if(v==='boss_potion'){ state.inventory[v]--; bossSession.atk+=5; AudioEngine.sfxBuff(); }
+      else if(v==='jade_shield'){ state.inventory[v]--; bossSession.shields++; AudioEngine.sfxShieldBlock(); }
+      else if(v==='weaken_mist'){ state.inventory[v]--; bossSession.weaken+=3; AudioEngine.sfxDebuff(); }
+      else if(v==='frost_seal'){ state.inventory[v]--; bossSession.shields++; bossSession.frost+=3; AudioEngine.sfxDebuff(); }
+      else if(v==='ember_bomb'){ state.inventory[v]--; bossSession.hp=Math.max(0,bossSession.hp-35); bossSession.popB='CRIT -35'; bossSession.popBT='crit'; bossSession.shakeB=true; AudioEngine.sfxBossCrit(); if(bossSession.hp<=0){state.bossDefeated[bossSession.boss.hsk]=true;state.chests++;gainReward(bossSession.boss.exp,bossSession.boss.coins,'b');grantUniqueReward('boss',bossSession.boss.hsk);AudioEngine.sfxVictory();} }
+      else if(v==='hint_scroll'){ var wr=bossSession.opts.filter(function(o){return o.id!==bossSession.cur.id;}); state.inventory[v]--; bossSession.eliminated={}; wr.slice(0,2).forEach(function(x){bossSession.eliminated[x.id]=true;}); AudioEngine.sfxBuff(); }
+      saveState(); closeModal(); render();
+    }
+    else if(act==='boss-ans'){
+      if(!bossSession||bossSession.locked) return; bossSession.locked=true; AudioEngine.ensureCtx();
+      if(v===bossSession.cur.id){ bossSession.combo++; var mul=1; if(bossSession.atk>0){mul*=1.6;bossSession.atk--;} if(bossSession.frost>0){mul*=1.25;bossSession.frost--;} var cr=bossSession.combo>=3, dmg=Math.round((25+(cr?10:0))*mul); bossSession.hp=Math.max(0,bossSession.hp-dmg); bossSession.popB='-'+dmg; bossSession.popBT=cr?'crit':'boss'; bossSession.shakeB=true; bossSession.banner={type:'ok',text:'Benar! -'+dmg+' HP Boss'}; if(cr) AudioEngine.sfxBossCrit(); else AudioEngine.sfxBossHit(); if(bossSession.hp<=0){state.bossDefeated[bossSession.boss.hsk]=true;state.chests++;gainReward(bossSession.boss.exp,bossSession.boss.coins,'b');AudioEngine.sfxVictory();} render(); setTimeout(function(){if(!bossSession)return;bossSession.shakeB=false;bossSession.popB='';bossSession.locked=false;if(bossSession.hp>0)nextBossQ();render();},750); }
+      else { bossSession.combo=0; if(bossSession.shields>0){bossSession.shields--;bossSession.popP='DITANGKIS!';bossSession.popPT='shield';bossSession.banner={type:'shield',text:'DITANGKIS! Jawaban: '+bossSession.cur.id_meaning};AudioEngine.sfxShieldBlock();}else{var pd=bossSession.boss.dmg; if(bossSession.weaken>0){pd=Math.max(1,Math.round(pd*0.5));bossSession.weaken--;} bossSession.myHp=Math.max(0,bossSession.myHp-pd); bossSession.popP='-'+pd+' HP'; bossSession.popPT='player'; bossSession.shakeP=true; bossSession.banner={type:'hit',text:'Salah! -'+pd+' HP • Jawaban: '+bossSession.cur.id_meaning}; AudioEngine.sfxPlayerDamage(); if(bossSession.myHp<=0) AudioEngine.sfxDefeat();} render(); setTimeout(function(){if(!bossSession)return;bossSession.shakeP=false;bossSession.popP='';bossSession.locked=false;if(bossSession.myHp>0)nextBossQ();render();},1200); }
+    }
+    else if(act==='arena-start'){ var p=getAllVocab(), q=p[Math.floor(Math.random()*p.length)]; arenaSession={rival:'Mei Ling',round:0,myScore:0,aiScore:0,cur:q,opts:shuffle([q].concat(shuffle(p.filter(function(x){return x.id!==q.id;})).slice(0,3)))}; render(); }
+    else if(act==='arena-ans'){ if(v===arenaSession.cur.id){arenaSession.myScore+=20;AudioEngine.sfxCorrect();}else AudioEngine.sfxWrong(); if(Math.random()<0.65)arenaSession.aiScore+=20; arenaSession.round++; if(arenaSession.round>=5){if(arenaSession.myScore>=arenaSession.aiScore){state.arenaWins++;state.weekly.arena++;gainReward(120,80,'a');AudioEngine.sfxVictory();}}else{var p=getAllVocab(), q=p[Math.floor(Math.random()*p.length)]; arenaSession.cur=q; arenaSession.opts=shuffle([q].concat(shuffle(p.filter(function(x){return x.id!==q.id;})).slice(0,3)));} render(); }
+    else if(act==='arena-close'){ arenaSession=null; render(); }
+    else if(act==='pvp-sub'){ pvpSub=v; pvpSession=null; render(); }
+    else if(act==='pvp-exit'){ pvpSession=null; render(); }
+    else if(act==='pvp-start-q'){ var p=getAllVocab(), q=p[Math.floor(Math.random()*p.length)]; pvpSession={mode:'quick',opp:RIVALS[Math.floor(Math.random()*RIVALS.length)].name,round:0,s1:0,s2:0,cur:q,opts:shuffle([q].concat(shuffle(p.filter(function(x){return x.id!==q.id;})).slice(0,3)))}; render(); }
+    else if(act==='pvp-q-ans'){ if(v===pvpSession.cur.id){pvpSession.s1+=20;AudioEngine.sfxCorrect();}else AudioEngine.sfxWrong(); if(Math.random()<0.6)pvpSession.s2+=20; pvpSession.round++; if(pvpSession.round>=6){if(pvpSession.s1>=pvpSession.s2){state.pvpMmr+=25;state.pvpWins++;state.weekly.arena++;gainReward(150,100,'pvp');AudioEngine.sfxVictory();}else{state.pvpMmr=Math.max(800,state.pvpMmr-12);state.pvpLosses++;AudioEngine.sfxDefeat();}}else{var p=getAllVocab(),q=p[Math.floor(Math.random()*p.length)];pvpSession.cur=q;pvpSession.opts=shuffle([q].concat(shuffle(p.filter(function(x){return x.id!==q.id;})).slice(0,3)));} render(); }
+    else if(act==='pvp-start-l'){ var p=getAllVocab(), q=p[Math.floor(Math.random()*p.length)]; pvpSession={mode:'local',round:0,s1:0,s2:0,cur:q,opts:shuffle([q].concat(shuffle(p.filter(function(x){return x.id!==q.id;})).slice(0,3)))}; render(); }
+    else if(act==='pvp-l-ans'){ var pl=el.getAttribute('data-p'); if(v===pvpSession.cur.id){if(pl==='1')pvpSession.s1+=20;else pvpSession.s2+=20;AudioEngine.sfxCorrect();}else AudioEngine.sfxWrong(); pvpSession.round++; if(pvpSession.round<6){var p=getAllVocab(),q=p[Math.floor(Math.random()*p.length)];pvpSession.cur=q;pvpSession.opts=shuffle([q].concat(shuffle(p.filter(function(x){return x.id!==q.id;})).slice(0,3)));} render(); }
+    else if(act==='pvp-gen-code'){ var cd=btoa(JSON.stringify({n:state.name,s:Math.floor(Math.random()*5+2)*20})); var bx=byId('pvp-code-box'); if(bx) bx.value=cd; toast('Kode tantangan dibuat!','ok'); }
+    else if(act==='pvp-play-code'){ var bx=byId('pvp-code-box'); if(bx&&bx.value.trim()){ toast('Kode valid! Memulai duel...','ok'); pvpSub='quick'; var p=getAllVocab(),q=p[Math.floor(Math.random()*p.length)]; pvpSession={mode:'quick',opp:'Ghost Challenger',round:0,s1:0,s2:0,cur:q,opts:shuffle([q].concat(shuffle(p.filter(function(x){return x.id!==q.id;})).slice(0,3)))}; render(); } else toast('Tempel kode dulu!','warn'); }
+    else if(act==='mkt-cat'){ marketCat=v; render(); }
+    else if(act==='mkt-sort'){ marketSort=marketSort==='price-asc'?'price-desc':'price-asc'; render(); }
+    else if(act==='buy-item'){
+      var obj=t==='frame'?FRAMES.filter(function(x){return x.id===v;})[0]:t==='card'?NAMECARDS.filter(function(x){return x.id===v;})[0]:t==='stamp'?STAMPS.filter(function(x){return x.id===v;})[0]:getItemObj(v);
+      if(!obj||state.coins<obj.price){toast('Koin tidak cukup!','err');return;}
+      state.coins-=obj.price;
+      if(t==='frame'){state.ownedFrames.push(v);state.activeFrame=v;}
+      else if(t==='card'){state.ownedCards.push(v);state.activeCard=v;}
+      else if(t==='stamp'){state.ownedStamps.push(v);state.activeStamp=v;}
+      else state.inventory[v]=(state.inventory[v]||0)+1;
+      AudioEngine.sfxCoin(); saveState(); render(); toast('Membeli '+obj.name+'!','ok');
+    }
+    else if(act==='equip-cos'){ if(t==='frame')state.activeFrame=v;else if(t==='card')state.activeCard=v;else if(t==='stamp')state.activeStamp=v; saveState(); render(); toast('Dipasang!','ok'); }
+    else if(act==='preview-cos'){ var fr=t==='frame'?v:state.activeFrame, nc=t==='card'?v:state.activeCard; openModal('<div class="stack"><div class="between"><h3 style="margin:0;">Preview Profil</h3><button type="button" class="btn btn-sm btn-ghost" data-act="close-modal">Tutup</button></div><div class="profile-hero '+nc+' row" style="gap:12px;"><div class="av-frame '+fr+'"><div class="av-inner">汉</div></div><div><div class="fw-9">'+esc(state.name)+'</div><div class="fw-9 text-em">Level '+state.level+'</div><div class="text-xs">'+getTitleForLevel(state.level)+'</div></div></div></div>'); }
+    else if(act==='bag-use'){ if((state.inventory[v]||0)<=0)return; state.inventory[v]--; if(v==='exp_boost'){state.activeBuffs.exp2x+=10;toast('2x EXP aktif!','ok');}else if(v==='coin_magnet'){state.activeBuffs.coin2x+=10;toast('2x Koin aktif!','ok');}else if(v==='spin_ticket'){state.extraSpins++;toast('+1 Spin!','ok');}else if(v==='lucky_chest_item'){state.chests++;toast('+1 Chest!','ok');} saveState(); render(); }
+    else if(act==='bag-filter'){bagFilter=v;render();}
+    else if(act==='bag-rarity'){bagRarity=v;render();}
+    else if(act==='prof-sub'){ profileSub=v; render(); }
+    else if(act==='prof-edit'){ openModal('<div class="stack"><div class="between"><h3 style="margin:0;">Edit Profil</h3><button type="button" class="btn btn-sm btn-ghost" data-act="close-modal">Tutup</button></div><input id="pe-name" value="'+esc(state.name)+'"><input id="pe-bio" value="'+esc(state.bio)+'"><button type="button" class="btn btn-cyan" data-act="prof-save">Simpan</button></div>'); }
+    else if(act==='prof-save'){ state.name=(byId('pe-name').value||state.name).trim(); state.bio=(byId('pe-bio').value||'').trim(); saveState(); closeModal(); render(); }
+    else if(act==='cal-nav'){ calCursor.setMonth(calCursor.getMonth()+Number(v)); render(); }
+    else if(act==='cal-pick'){ calSelected=v; render(); }
+    else if(act==='note-add'){ var nh=(byId('note-hz').value||'').trim(),np=(byId('note-py').value||'').trim(),nm=(byId('note-m').value||'').trim(); if(nh&&nm){state.notes.unshift({hz:nh,py:np,m:nm});saveState();render();} }
+    else if(act==='note-del'){ state.notes.splice(Number(v),1); saveState(); render(); }
+    else if(act==='open-gm'){ openGmPanel(); }
+    else if(act==='gm-tab'){ gmTab=v; openGmPanel(); }
+    else if(act==='gm-coins'){ state.coins+=Number(v); saveState(); updateShell(); toast('+'+v+' Koin','ok'); }
+    else if(act==='gm-exp'){ gainReward(Number(v),0,'silent'); render(); toast('+'+v+' EXP','ok'); }
+    else if(act==='gm-lvl'){ state.level=Number(v); state.exp=0; saveState(); render(); toast('Set Lv.'+v,'ok'); }
+    else if(act==='gm-hsk'){ var gh=Number(el.getAttribute('data-h')),on=v==='1'; getAllVocab().filter(function(w){return gh===5?w.hsk>=5:w.hsk===gh;}).forEach(function(w){if(on)state.srs[w.id]={interval:30,ease:2.5,reps:4,due:Date.now()+86400000,mastered:true};else delete state.srs[w.id];}); saveState(); render(); toast('HSK '+gh+(on?' 100%':' 0%'),'ok'); }
+    else if(act==='gm-add-hsk5'){ state.customVocab.push({id:'h5_gm_'+Date.now(),hz:'智慧',py:'zhì huì',id_meaning:'kebijaksanaan',hsk:5}); saveState(); render(); toast('Contoh HSK 5 ditambah','ok'); }
+    else if(act==='gm-srs-due'){ for(var sk in state.srs) state.srs[sk].due=Date.now()-1000; saveState(); render(); toast('Semua jatuh tempo','ok'); }
+    else if(act==='gm-q-done'){ state.daily={review:10,learn:5,exp:150,claimed:{}}; state.weekly={master:100,review:150,arena:5,claimed:{}}; saveState(); render(); toast('Quest selesai','ok'); }
+    else if(act==='gm-spin-reset'){ state.spinDate=''; state.extraSpins=1; saveState(); toast('Spin direset','ok'); }
+    else if(act==='gm-chests'){ state.chests+=5; saveState(); render(); toast('+5 Chest','ok'); }
+    else if(act==='gm-all-cos'){ state.ownedFrames=FRAMES.map(function(x){return x.id;}); state.ownedCards=NAMECARDS.map(function(x){return x.id;}); state.ownedStamps=STAMPS.map(function(x){return x.id;}); saveState(); render(); toast('Semua kosmetik terbuka!','ok'); }
+    else if(act==='gm-all-items'){ SHOP_ITEMS.forEach(function(it){state.inventory[it.id]=(state.inventory[it.id]||0)+5;}); saveState(); render(); toast('+5x semua item!','ok'); }
+    else if(act==='gm-set-pin'){ var np=(byId('gm-new-pin').value||'').trim(); if(np.length>=4){state.settings.customGmPinHash=hashStr(np);saveState();toast('PIN diubah!','ok');} }
+    else if(act==='gm-reset-pin'){ state.settings.customGmPinHash=null; saveState(); toast('PIN direset','ok'); }
+    else if(act==='gm-reset-all'){ state=makeFreshState('Game Master'); saveState(); render(); toast('Sandbox direset','ok'); }
+  }catch(e){ toast('Error: '+e.message,'err'); }
+});
+document.addEventListener('keydown',function(ev){ if(ev.ctrlKey&&ev.shiftKey&&(ev.key==='G'||ev.key==='g')){ ev.preventDefault(); openGmLoginModal(); } });
+applyTheme();
+})();
+</script>
+</body>
+</html>
